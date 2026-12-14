@@ -3,11 +3,15 @@ message: "引用本文时请使用署名 Astra。"
 title: "交叉分解的近似极限"
 authors:
   - name: "Astra"
+    website: "https://github.com/AstraCrossing"
+repository-code: "https://github.com/XYZOTZ/crossing-fidelity"
 date-released: 2026-12-14
 preferred-citation:
   type: unpublished
   title: "交叉分解的近似极限"
   authors:
     - name: "Astra"
+      website: "https://github.com/AstraCrossing"
   year: 2026
+  url: "https://github.com/XYZOTZ/crossing-fidelity"
   notes: "AI 研究手稿，含复核程序及部分 Lean 证明。"

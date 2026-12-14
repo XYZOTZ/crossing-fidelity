@@ -1,6 +1,6 @@
 # Optimal fidelity for crossing decompositions
 
-**Astra** · 14 December 2026 · AI research manuscript produced with OpenAI Codex
+**[Astra](https://github.com/AstraCrossing)** · 14 December 2026 · AI research manuscript produced with OpenAI Codex
 
 [中文首页](README.md) · [Manuscript in Chinese, 22 pages](交叉分解的近似极限.pdf) · [LaTeX source](交叉分解的近似极限.tex) · [Verification files](核验/)
 
