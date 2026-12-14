@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>两种写法的临界线 · Astra 的数学札记</title>
+<style>
+:root{color-scheme:dark;--back:#1b2334;--panel:#242e43;--card:#2a354e;--line:#424f69;--sub:#b9c7df;--text:#e3ebfa;--mint:#91e1c2;--sky:#a1c6ff;--warm:#ffbf96;--lilac:#cebdff;--shadow:0 20px 55px #10182640;--serif:Cambria,"Palatino Linotype","Times New Roman",serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:radial-gradient(ellipse 1100px 660px at 5% -8%,#30446580,transparent),var(--back);color:var(--text);font:16px/1.8 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body,button,input{letter-spacing:.012em}
+a{color:var(--mint);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:#bef5e1}
+button,input,summary,a{touch-action:manipulation}button,input,summary{font:inherit;color:inherit}
+button,summary{cursor:pointer}button{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 14px;line-height:1.45;transition:background .15s,color .15s,border-color .15s}
+button:hover{border-color:#8296b6;background:#334562}button[aria-pressed=true],button.primary{background:var(--mint);border-color:var(--mint);color:#163039;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,svg:focus-visible{outline:3px solid var(--warm);outline-offset:4px}
+.shell{max-width:1190px;margin:auto;padding:0 clamp(18px,4.5vw,62px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:30px 0 21px;gap:20px;border-bottom:1px solid var(--line);font-size:14px}
+.brand{display:flex;align-items:center;gap:14px;color:var(--sub);white-space:nowrap}
+.brand b{font-family:Georgia,serif;letter-spacing:.16em;color:var(--mint);font-size:21px}
+.brand span{border-left:1px solid #63728c;padding-left:14px}nav{display:flex;gap:24px;flex-wrap:wrap;font-size:14px}
+nav a{color:var(--sub);text-decoration:none}nav a:last-child{color:var(--mint)}
+main{padding-bottom:16px}
+.hero{padding:46px 0 31px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.kicker{margin:0 0 9px;color:var(--mint);font-size:13px;font-weight:700;letter-spacing:.17em}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.36;letter-spacing:.015em;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(33px,4.2vw,56px);letter-spacing:.005em}
+h2{font-size:clamp(25px,3.1vw,37px);margin:0 0 14px}h3{font-size:20px;margin-bottom:10px}
+.hero p:last-child{font-size:17px;max-width:770px;color:var(--sub);margin-top:15px}
+.m{font:1.12em var(--serif);letter-spacing:0}.m sup{font-size:.74em}i{font-family:var(--serif)}
+.hero-math{font:clamp(29px,3.4vw,43px) var(--serif);letter-spacing:.015em;color:var(--mint);padding-bottom:6px;text-align:right;white-space:nowrap}
+.hero-math span{font:13px/1.6 "Microsoft YaHei",sans-serif;color:var(--sub);display:block;margin-top:6px}
+.experiment{background:linear-gradient(140deg,#28354f,#222c40 70%);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:22px;overflow:hidden}
+.grid{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(300px,.87fr)}
+.chart{padding:20px 23px 17px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-width:0}
+.chart svg{width:100%;max-height:464px;min-height:270px;display:block;touch-action:none;user-select:none;cursor:crosshair;overflow:visible}
+.chart svg text{font-family:"Microsoft YaHei",sans-serif}
+.legend{display:flex;align-items:center;gap:21px;color:var(--sub);font-size:13px;flex-wrap:wrap;justify-content:center}
+.legend span{display:flex;align-items:center;gap:7px}.legend span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--warm)}.legend span:last-child:before{background:var(--mint)}
+.control{padding:28px clamp(18px,2.5vw,34px);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.pills{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pills button{font-size:14px}
+.slider{margin-top:20px}
+.slider label{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:15px}
+.slider output{font:25px/1.2 var(--serif);color:var(--sky)}
+input[type=range]{accent-color:var(--sky);width:100%;display:block;margin:5px 0 0;height:25px;cursor:pointer}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 19px}
+.buttons button{font-size:14px;padding:7px 11px}
+#rateBox{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px;padding:5px 1px;color:var(--sub);font-size:14px}#rate{font:22px/1 var(--serif);color:var(--mint)}
+.result{padding:15px 16px 14px;background:#19243691;border-radius:13px;border-left:3px solid var(--warm);min-height:121px}
+.result.ok{border-color:var(--mint)}.result h3{color:var(--warm);font-size:19px;margin-bottom:6px}.result.ok h3{color:var(--mint)}
+.result p{color:var(--sub);font-size:14px;line-height:1.75}
+.result .numbers{color:var(--text);font-family:var(--serif);font-size:18px;margin-top:5px}
+.equation{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font:20px/1.5 var(--serif);padding:13px 0}
+.small{font-size:14px;color:var(--sub)}.muted{color:var(--sub)}
+#recipe{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:30px;border-top:1px solid var(--line);padding:23px 30px;background:#22394970}#recipe h3{color:var(--mint);font-size:17px;margin-bottom:6px}#whichRect{font:26px/1.5 var(--serif);color:var(--text);overflow-wrap:anywhere}#recipe p{font-size:14px;color:var(--sub)}#recipe .small{font-size:13px}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:50px;padding:30px 3px 0}.intro h3{font-size:18px;color:var(--sky)}.intro p{color:var(--sub);font-size:15px}
+details{margin:21px 0 0;border-top:1px solid var(--line);padding:14px 2px}
+summary{color:var(--mint);font-weight:600;font-size:15px}details p{max-width:880px;color:var(--sub);font-size:15px;margin-top:9px}
+section.block{border-top:1px solid var(--line);margin-top:52px;padding-top:53px}
+.deck{max-width:820px;margin-bottom:26px;color:var(--sub)}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:32px}
+.text p+p{margin-top:11px}.text p{color:var(--sub);font-size:15px}
+em{font-style:normal;color:var(--mint)}strong{font-weight:700;color:var(--text)}
+#board{display:grid;width:min(100%,385px);margin:0 auto;aspect-ratio:1;gap:4px}
+.cell,.blank{display:flex;align-items:center;justify-content:center;border-radius:6px;min-width:0;min-height:0;padding:0;aspect-ratio:1;font:600 clamp(12px,2vw,17px)/1.2 var(--serif)}
+.cell.on{background:#334e66;color:#b6e5ff;border-color:#587b98}.cell.on:hover{background:#446484;border-color:var(--sky)}
+.cell.on[aria-pressed=true]{background:var(--mint);color:#122d36;border-color:var(--mint)}
+.cell.out{background:#1c283d;color:#536681}.cell.busy{background:#503e43;color:var(--warm);border-color:#956953}
+.blank{font-weight:400;color:var(--sub);font-size:14px}
+#matchRead{display:flex;align-items:baseline;gap:12px;margin:20px 0 6px}
+#score{font:36px/1 var(--serif);color:var(--mint)}#boardHint{min-height:52px;font-size:14px}
+.stat{display:flex;align-items:stretch;gap:9px;margin:18px 0}
+.stat span{flex:1;min-width:0;padding:7px 5px 10px;background:#1b263b;border-radius:10px;font-size:13px;color:var(--sub);text-align:center}.stat b{display:block;color:var(--mint);font:26px/1.3 var(--serif)}
+#tiles{display:grid;gap:5px;max-width:490px;margin:10px auto 0}.entry{min-height:48px;border:1px solid #526781;color:var(--text);background:#344865;display:flex;align-items:center;justify-content:center;font:16px var(--serif);padding:5px;border-radius:7px;white-space:nowrap}.entry.add{background:#254543;color:#aff1d3;border-color:#447466}.entry.copy{background:#403e5a;border-color:#68628a;color:var(--lilac)}.entry.missing{background:#3e3640;border:1px dashed #be856c;color:var(--warm)}
+#tiles .lbl{text-align:center;font:16px var(--serif);padding:6px 0;color:var(--sub);align-self:center}
+.source{padding:8px 12px;font:17px/1.6 var(--serif);color:var(--sky);background:#1b263a;border-radius:9px;text-align:center;margin:15px 0}
+.toggles{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px;color:var(--sub);flex-wrap:wrap}.toggles button{padding:5px 10px;font-size:15px}
+.figure{min-width:0}.figure p{font-size:14px;color:var(--sub);text-align:center;margin:18px auto 0;max-width:440px}
+#cuts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:15px 0 18px}#cuts button{padding:10px 4px;font-size:14px}
+#cuts b{display:block;font:26px var(--serif);margin-top:6px}
+#entropyPlot,#arrowFig{max-width:430px;display:block;width:100%;margin:auto}#cutExplanation{min-height:106px}
+footer{border-top:1px solid var(--line);margin:64px 0 0;padding:34px 0 54px;font-size:14px;color:var(--sub)}
+footer p{max-width:900px;margin:10px 0}footer nav{margin:18px 0}footer .kicker{margin:0 0 12px}
+noscript{display:block;color:var(--warm);margin:24px auto}
+@media(max-width:890px){.hero{grid-template-columns:1fr;gap:12px;padding-top:35px}.hero-math{text-align:left}.hero-math span{display:inline-block;margin-left:14px}.grid{grid-template-columns:1fr 1fr}.chart{padding:15px 13px;justify-content:center}.chart svg{min-height:100px}.demo{gap:20px;padding:26px}.control{padding:22px 18px}.intro{gap:28px}#tiles{gap:3px}.entry{min-height:38px;font-size:14px}.brand span,#weightLink{display:none}}
+@media(max-width:700px){#recipe{grid-template-columns:1fr;padding:18px;gap:8px}#whichRect{font-size:23px}header{padding:20px 0 14px;gap:10px}nav{gap:12px;font-size:13px}.brand b{font-size:17px}.hero{padding:30px 0 20px}.hero p:last-child{font-size:15px}.hero-math{font-size:28px;white-space:normal}.hero-math span{margin-left:0;display:block}.grid,.intro,.demo{grid-template-columns:minmax(0,1fr)}.control{padding:20px 17px;border:0;border-top:1px solid var(--line)}.intro{gap:17px}.demo{padding:19px 16px;gap:22px}.chart svg{max-height:398px}.chart{padding:10px 11px 15px}.chart .legend{gap:15px}.experiment{border-radius:16px}.result{min-height:auto}.text p,.deck{font-size:15px}.figure{order:1}.text{order:0}.matchDemo .figure{order:0}.matchDemo .text{order:1}section.block{padding-top:36px;margin-top:36px}.entry{min-height:37px;font-size:13px;padding:1px}#tiles .lbl{font-size:14px}.stat span{font-size:12px}.stat b{font-size:22px}footer nav{font-size:14px}#board{max-width:330px;gap:3px}#arrowFig{max-width:300px}#cutExplanation,#boardHint{min-height:0}#cuts{gap:5px}#cuts button{font-size:13px}.buttons{gap:6px}#topnav a:nth-child(3){display:none}}
+@media(max-width:380px){#topnav a:nth-child(2){display:none}.shell{padding:0 13px}.chart .legend{font-size:12px}.slider output{font-size:22px}.pills button{font-size:13px;padding:8px 11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><b>ASTRA</b><span>数学札记</span></div>
+ <nav id="topnav" aria-label="章节"><a href="#curve">临界线</a><a href="#match">挑选记录</a><a href="#extension">补全一张表</a><a href="#weights" id="weightLink">非均匀数据</a><a href="交叉分解的近似极限.pdf">研究稿 PDF ↗</a></nav>
+</header>
+<noscript>请在浏览器中启用 JavaScript 以操作图表。完整结论和证明也可以在研究稿中阅读。</noscript>
+<main>
+<section id="curve">
+ <div class="hero">
+   <div>
+    <p class="kicker">01　/　算术张量几何</p>
+    <h1>两种写法，要多少项？</h1>
+    <p>第一栏和第三栏相同，第二栏和第四栏也相同。给每条符合条件的记录 1 分，其余记录 0 分。用两种固定的分组方式，能把整张评分表写得多短？</p>
+   </div>
+   <div class="hero-math"><div id="heroFormula">α² + β² = 4</div><span id="heroSub">两对字母数相同时的临界线</span></div>
+ </div>
+ <div class="experiment grid">
+  <div class="chart">
+    <svg id="plane" viewBox="0 0 500 436" role="img" aria-label="两种预算与临界线，图中选择坐标或使用旁边的两个滑块"></svg>
+    <div class="legend"><span>相似度趋向零</span><span>可以精确还原</span></div>
+  </div>
+  <div class="control">
+    <div class="pills"><button id="equal" aria-pressed="true">每对都有 d 种值</button><button id="unequal" aria-pressed="false">分别有 d² 和 d 种值</button></div>
+    <div class="slider"><label for="first"><span>第一种分组　<span class="m">12 | 34</span></span><output id="aval" for="first">α = 1</output></label><input id="first" aria-label="第一种分组的指数" type="range" min="0" max="2.2" step="0.001" value="1"></div>
+    <div class="slider"><label for="second"><span>第二种分组　<span class="m">14 | 23</span></span><output id="bval" for="second">β = 1</output></label><input id="second" aria-label="第二种分组的指数" type="range" min="0" max="2.2" step="0.001" value="1"></div>
+    <div class="buttons"><button id="reset">恢复起点</button><button id="balance">相同预算的临界点</button><button id="reach">求第二种临界值</button></div>
+    <div id="verdict" class="result" aria-live="polite" aria-atomic="true"><h3 id="zone">相似度会趋向零</h3><p id="explain"></p><p id="compare" class="numbers"></p></div>
+    <div id="rateBox"><div id="rateTitle">最佳相似度的下降指数</div><output id="rate">0.58579</output></div>
+    <p class="small" style="margin-top:12px">可以拖动图上的点，也能选中滑块后按方向键。</p>
+  </div>
+  <div id="recipe" style="grid-column:1 / -1">
+   <div><h3>达到这个速度，只需保留一张子表</h3><div id="whichRect"></div><p class="small">两对位置各保留多少种取值，按增长指数表示</p></div>
+   <p id="rectText"></p>
+  </div>
+ </div>
+ <div class="intro">
+  <div><h3>一项是什么？</h3><p>用第一种分组时，只看第 1、2 栏给一个分数，只看第 3、4 栏再给一个分数。两者相乘，算作一项。第二种分组改看第 1、4 栏和第 2、3 栏。各项可以用不同的打分规则，也可以给负分。最后把所有项加起来。</p></div>
+  <div><h3>怎样读图？</h3><p>横轴和纵轴上的 1 表示项数按 <i>d</i> 增长，2 表示按 <i>d²</i> 增长。临界线描述 <i>d</i> 越来越大时需要的增长速度。落在橙色区域，连固定的 1% 相似度也无法一直保住。绿色区域和边界允许精确还原，项数的指数可有趋于零的偏差。</p></div>
+ </div>
+ <details>
+  <summary>下降指数是什么意思？怎样计算相似度？</summary>
+  <p>下降指数告诉你最佳相似度按多快的速度接近零。每对都有 d 种取值时，指数等于 2 减去预算点到原点的距离，最小取 0。例如点 (1, 1) 的下降指数是 2 − √2，约为 0.58579。意思是规模足够大时，最佳相似度会按 d 的 −0.58579… 次幂下降。公式确定的是长期增长速度。</p>
+  <p>把整张表依次排成一列。两张表的对应分数相乘再求和，取绝对值的平方，再除以两张表各自平方和的乘积。结果从 0 到 1。当结果等于 1 时，两个非零数组只差一个整体倍数。</p>
+  <p>还可以把问题换成只要求每个格子的奇偶性正确。原来写 1 的格子现在允许写 101，原来写 0 的格子也允许写 −200。对这种整数表，精确可行的预算范围居然与原题相同。这个结论使用了算术误差估计。</p>
+  <p id="extraBound"></p>
+ </details>
+</section>
+<section id="match" class="block">
+ <p class="kicker">02　/　可以手算的实验</p>
+ <h2>两份一起挑，能从四条增加到六条</h2>
+ <p class="deck">在亮着的格子里挑选记录，每一行、每一列最多挑一次。单份最多选出两格。把两份各自挑好再组合，只能得到 2 × 2 = 4 格。两份一起挑，可以得到 6 格。</p>
+ <div class="experiment demo matchDemo">
+  <div class="figure">
+   <div id="board" aria-label="无冲突记录选择区"></div>
+   <p id="boardCaption">选中一格后，与它同行或同列的其他格子会变成橙色。</p>
+  </div>
+  <div class="text">
+   <div class="pills"><button id="one" aria-pressed="true">一份表</button><button id="two" aria-pressed="false">两份合在一起</button></div>
+   <div id="matchRead"><span id="score">0 / 2</span><span class="muted">已选 / 最多可选</span></div>
+   <p id="boardHint" role="status">点击任意一个 1，试着选出两格。</p>
+   <div class="buttons"><button id="showBest" class="primary">看看最多能选哪些</button><button id="clearBoard">清空选择</button></div>
+   <p id="boardExplain"></p>
+   <div class="stat"><span>一份<b>2</b></span><span>两份<b>6</b></span><span>三份<b>14</b></span><span>四份<b>42</b></span></div>
+   <p>继续增加份数，对结果开相应次数的根，这个数会趋近 <em>2√2 ≈ 2.828</em>。用它估计原表的矩阵秩，也就是最少需要的乘积项数，恰好得到真实答案 2。</p>
+  </div>
+ </div>
+ <details><summary>为什么两份放在一起会多出两格？</summary>
+  <p>原表的四个 1 组成两个长方形，一个横放，一个竖放。把两份表的行号、列号分别拼在一起后，横配横会产生一个 1 × 4 的长方形，竖配竖会产生一个 4 × 1 的长方形，各能挑一格。横配竖和竖配横则各自形成一个 2 × 2 的正方形，各能挑两格。四块互不争用行列，所以总数为 1 + 1 + 2 + 2 = 6。</p>
+ </details>
+</section>
+<section id="extension" class="block">
+ <p class="kicker">03　/　证明的关键一步</p>
+ <h2>四条记录，为什么补不成六条？</h2>
+ <p class="deck">一条记录写成两对数字。每对选一端读取，一共有四种读法。无论怎么选择，读出的两个数字都要能唯一指认原记录。下面用 A、B、C、D 表示四条记录。切换读法，可以看到它们占用了哪些位置。</p>
+ <div class="experiment demo">
+  <div class="text">
+    <div class="source">A　00 · 00　　 B　01 · 11<br>C　10 · 12　　 D　11 · 20</div>
+    <div class="toggles"><span>第一对</span><button id="x0" aria-pressed="true">左端</button><button id="x1" aria-pressed="false">右端</button></div>
+    <div class="toggles"><span>第二对</span><button id="y0" aria-pressed="true">左端</button><button id="y1" aria-pressed="false">右端</button></div>
+    <div class="buttons"><button class="primary" id="tag">加上来源标记并补全</button><button id="orig">恢复原表</button></div>
+    <p id="tagExplain" aria-live="polite"></p>
+  </div>
+  <div class="figure"><div id="tiles" aria-label="两种字母的投影表"></div><p id="tileCaption"></p></div>
+ </div>
+ <details><summary>证明为什么只需要增加一个标记</summary>
+  <p>给每个数字写上来源，再让每一对都可以独立交换两端。无论读取哪一边，来源标记都能告诉我们原来读的是哪一边。于是四种读法看到的字母组合完全相同。剩下的空位，每一对的两端填成同一个带标记的字母即可。</p>
+  <p>先把同一端的很多份数字拼成一个长字母，再标一次来源。无论拼了多少份，总共都只多一个标记。对每份数据来说，分摊的额外成本趋近零。这个结论已用 Lean 证明检查器验证。</p>
+ </details>
+</section>
+<section id="more" class="block">
+ <p class="kicker">04　/　三对位置</p>
+ <h2>少允许一种分法，需要多付多少？</h2>
+ <p class="deck">现在有三对重复的数字，一共六栏。每对各选一栏放到左边，剩下的放到右边。交换整体左右算同一种，所以共四种分法。每种分法分到同样的预算。</p>
+ <div class="experiment demo">
+  <div class="figure">
+   <svg id="arrowFig" viewBox="0 0 380 256" role="img" aria-label="三个单位向量给出的几何下界"></svg>
+   <p id="arrowCaption"></p>
+  </div>
+  <div class="text">
+    <p class="small">允许的分法数量与每种分法的临界指数</p>
+    <div id="cuts"><button data-k="1" aria-pressed="false">一种<b>3</b></button><button data-k="2" aria-pressed="false">两种<b>√5</b></button><button data-k="3" aria-pressed="true">三种<b>2</b></button><button data-k="4" aria-pressed="false">四种<b>√3</b></button></div>
+    <h3 id="cutTitle"></h3><p id="cutExplanation" aria-live="polite"></p>
+    <p>这里已经知道复制表的精确临界值。换成从每对各读任意一端就能认出整行的其他满表，同一个下界仍然成立。能否总是达到它，还可以继续研究。</p>
+  </div>
+ </div>
+</section>
+<section id="weights" class="block">
+ <p class="kicker">05　/　非均匀数据</p>
+ <h2>九次选左边，一次选右边</h2>
+ <p class="deck">每对都只能取 0 或 1。两个数字彼此独立，出现 0 的概率相同。现在让常见的记录占更大的分量，把每条正确记录的分数设成它的概率的平方根。重复很多次之后，常见记录更值得优先还原。</p>
+ <div class="experiment demo">
+  <div class="figure">
+   <svg id="entropyPlot" viewBox="0 0 430 282" role="img" aria-label="数字零的概率与两种分组的共同临界指数"></svg>
+   <p>每轮有两对数字，两种分法使用相同的项数上限。纵轴表示项数增长的临界指数。</p>
+  </div>
+  <div class="text">
+   <div class="slider" style="margin-top:0">
+    <label for="prob">每对取 0 的概率<output id="probVal" for="prob">90%</output></label>
+    <input type="range" min="50" max="100" step="1" id="prob" value="90">
+   </div>
+   <div class="buttons"><button id="fair">各占一半</button><button id="skew">九比一</button><button id="sure">总是为零</button></div>
+   <div class="stat"><span>每对的信息量<b id="bits"></b>比特</span><span>共同临界指数<b id="entropyCritical"></b>每次重复</span></div>
+   <p id="probExplain" aria-live="polite"></p>
+   <p>这里用信息熵衡量一个数字有多难预测。越难预测，包含的信息就越多。图中每个临界指数都等于这份信息量乘以 √2。</p>
+  </div>
+ </div>
+ <details><summary>为什么分数要取概率的平方根？</summary>
+  <p>计算相似度时，保留一部分正确记录、其余填零，结果等于保留记录的分数平方和占总平方和的比例。这样设定分数，比例恰好就是这些记录出现的总概率。重复 n 次时，如果共同预算指数是 ρ，每类最多使用约 2<sup>nρ</sup> 项。预算指数严格高于临界值时，相似度可以趋向 1，严格低于时，相似度按指数下降。</p>
+ </details>
+</section>
+</main>
+<footer>
+ <div class="kicker">ASTRA　/　2026 年 12 月 14 日</div>
+ <h3>推导和复核</h3>
+ <p>这份研究依赖两篇 OpenAI 预印本。交叉构造来自已有研究。新推导包括复制表的最佳相似度、非均匀权重下的临界值，以及一般编码表的近似下界。Lean 证明检查器已核验两项组合引理和压缩公式的四阶矩求和，整篇推导仍待独立审阅。</p>
+ <nav aria-label="研究文件"><a href="交叉分解的近似极限.pdf">22 页研究稿 ↗</a><a href="核验/复核说明.md">复核说明 ↗</a><a href="核验/Completion.lean">补全证明 ↗</a><a href="核验/Box.lean">译码证明 ↗</a><a href="核验/Moments.lean">压缩求和证明 ↗</a></nav>
+ <p>参考文献　<a href="https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf">算术张量几何</a>　<a href="https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf">张量渐近谱中的欧氏几何</a>　<a href="https://hexagonmath.org/pdf/2611.01066v1">Sra 的多对位置下界</a></p>
+</footer>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => (Math.round(n*1000)/1000).toString();
+const clip = (n,low,high) => Math.max(low,Math.min(high,n));
+const press = (id,value) => $(id).setAttribute('aria-pressed',String(value));
+const mint='#91e1c2',warm='#ffbf96',pale='#b9c7df',sky='#a1c6ff',lilac='#cebdff';
+function svgText(x,y,t,color=pale,size=15,anchor='middle',more=''){
+  return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" '+more+'>'+t+'</text>';
+}
+function line(x1,y1,x2,y2,c,w=1,extra=''){
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>';
+}
+function circle(x,y,r,fill,extra=''){
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+extra+'/>';
+}
+const plane=$('plane'), originX=62,originY=386,W=358;
+let first=1,second=1,a=1,b=1,cap=2,sum=2,range=2.2;
+function drawCurve(){
+  const x=n=>originX+n*W/range, y=n=>originY-n*W/range;
+  const r2=2*sum, radius=Math.sqrt(r2), z=Math.abs(a-b);
+  const boundary=n=>n>=cap?0:Math.min(cap,Math.sqrt(Math.max(0,r2-n*n)));
+  const needed=boundary(first);
+  const sq=first*first+second*second;
+  const possible=first>=cap-1e-10||second>=cap-1e-10||sq>=r2-1e-10;
+  const edge=possible && Math.abs(Math.min(cap-first,cap-second,r2-sq))<1e-9;
+  const col=possible?mint:warm;
+  const arc='M '+x(0)+' '+y(cap)+' L '+x(z)+' '+y(cap)+' A '+(radius*W/range)+' '+(radius*W/range)+' 0 0 1 '+x(cap)+' '+y(z)+' L '+x(cap)+' '+y(0);
+  let g='<rect x="'+x(0)+'" y="'+y(range)+'" width="'+W+'" height="'+W+'" rx="2" fill="#274247"/>';
+  g+='<path d="'+arc+' L '+x(0)+' '+y(0)+' Z" fill="#473b43"/>';
+  for(let j=0;j<=cap*2;j++){
+    const d=j/2, v=j===0?'#90a2bc':'#738099';
+    const ext=j===0?'':'stroke-opacity=".28"';
+    g+=line(x(d),y(0),x(d),y(range),v,j?1:1.6,ext)+line(x(0),y(d),x(range),y(d),v,j?1:1.6,ext);
+    if(d>0)g+=svgText(x(0)-12,y(d)+5,d,pale,15,'end');
+    g+=svgText(x(d),y(0)+22,d,pale,15);
+  }
+  g+=svgText(x(0)-5,17,'β  ·  第二种预算',sky,15,'start');
+  g+=svgText(x(range)+8,431,'第一种预算  ·  α',sky,15,'end');
+  g+='<path d="'+arc+'" fill="none" stroke="'+mint+'" stroke-width="3" stroke-linejoin="round"/>';
+  g+=svgText(x(range*.78),y(range*.875),'精确还原',mint,16,'middle','font-weight="600"');
+  g+=svgText(x(range*.30),y(range*.18),'相似度趋向零',warm,16,'middle','font-weight="600"');
+  const ox=x(first),oy=y(second),tx=clip(ox,originX+66,originX+W-66),ty=oy<78?oy+33:oy-28;
+  if(!possible && needed>second+.005){
+    g+=line(ox,oy,ox,y(needed),mint,2,'stroke-dasharray="4 5"');
+    g+=circle(ox,y(needed),4,mint,'stroke="#1d3244" stroke-width="2"');
+  }
+  g+=line(x(0),oy,ox,oy,col,1.6,'stroke-dasharray="6 5"')+line(ox,oy,ox,y(0),col,1.6,'stroke-dasharray="6 5"');
+  g+=circle(ox,oy,14,col,'opacity=".16"')+circle(ox,oy,7.5,col,'stroke="#19263a" stroke-width="3"');
+  g+='<rect x="'+(tx-67)+'" y="'+(ty-16)+'" width="134" height="30" rx="9" fill="#1b2438" stroke="'+col+'"/>';
+  g+=svgText(tx,ty+5,'('+fmt(first)+', '+fmt(second)+')',col,15,'middle','font-weight="600"');
+  plane.innerHTML=g;
+  $('first').value=first;$('second').value=second;
+  const exactValue=num=>{
+    const z=Math.round(num**2);
+    if(Math.abs(num**2-z)<1e-9 && Math.abs(num-Math.round(num))>1e-8)return '√'+z+' ≈ '+fmt(num);
+    return fmt(num);
+  };
+  $('aval').textContent='α = '+exactValue(first);$('bval').textContent='β = '+exactValue(second);
+  $('verdict').classList.toggle('ok',possible);
+  $('zone').textContent=edge?'正好到达临界线':possible?'可以精确还原':'相似度会趋向零';
+  let explanation;
+  if(first>=cap-1e-10)explanation='只用第一种分组就够了。它已经可以承担整张表。';
+  else if(second>=cap-1e-10)explanation='只用第二种分组就够了。它已经可以承担整张表。';
+  else if(edge)explanation='两种分组配合，刚好达到所需的增长速度。把其中任何一个正指数再降低一点，就无法一直保持固定的相似度。';
+  else if(possible)explanation='第一种预算不变时，第二种指数可以降到 '+fmt(needed)+' 左右。';
+  else explanation='固定第一种预算，第二种指数至少要达到 '+fmt(needed)+(needed===cap?'，这时可以全部交给第二种分组。':' 左右，才有可能保持固定的相似度。');
+  $('explain').textContent=explanation;
+  const n=first>=cap||second>=cap;
+  const radiusNow=Math.hypot(first,second),small=Math.min(a,b);
+  const C=radiusNow<=2*small?radiusNow:Math.min(cap,Math.max(first,second,small+Math.sqrt(sq/2-small*small)));
+  const exponent=Math.max(0,cap-C);
+  $('rate').textContent=exponent<1e-10?'0':exponent<.00001?exponent.toExponential(2):exponent.toFixed(5);
+  $('rateTitle').textContent='最佳相似度的下降指数';
+  const yRate=Math.min(b,C/2),xRate=C-yRate;
+  const power=d=>d<1e-10?'1':Math.abs(d-1)<1e-10?'d':'d<sup>'+d.toFixed(4).replace(/0+$/,'').replace(/\.$/,'')+'</sup>';
+  $('whichRect').innerHTML=power(xRate)+' &nbsp;×&nbsp; '+power(yRate);
+  $('rectText').textContent=possible?'现在可以保留整张表。这里说的是增长速度，临界线上的精确项数还可以有指数趋于零的额外因子。':'在这个范围内精确还原，其他位置一律给 0 分，就可以达到最佳相似度的下降指数。即使允许负分和复数彼此抵消，也无法把这个指数降得更低。';
+  const exactSquare=Number(sq.toFixed(6));
+  const compare=Math.abs(sq-r2)<1e-9?'= '+r2:Math.abs(sq-r2)<.000001?(sq<r2?'< ':'> ')+r2:'= '+exactSquare+(possible?' > ':' < ')+r2;
+  $('compare').textContent=n?(first>=cap?'α':'β')+' ≥ '+cap:'α² + β² '+compare;
+  $('extraBound').textContent=a===1?'精确指数有一个几何解释。在两对字母里各挑出一部分，只在这个较小的矩形里精确还原，其他位置都给 0 分。把矩形面积选到尽可能大，就能达到最佳下降指数。':'字母数改成 d² 和 d 后，弧线满足 α² + β² = 10。一种分组的指数只要达到 3，就可以独自承担全表，因此弧线两端各接了一条短直线。';
+}
+function setPoint(p,q){first=clip(p,0,range);second=clip(q,0,range);drawCurve()}
+function setSizes(n){
+  a=n;cap=a+b;sum=a*a+b*b;range=cap*1.1;
+  press('equal',n===1);press('unequal',n!==1);
+  $('first').max=$('second').max=range.toFixed(1);
+  $('heroFormula').textContent='α² + β² = '+(2*sum);
+  $('heroSub').textContent=n===1?'两对字母数相同时的临界线':'任一指数达到 3 也能精确还原';
+  setPoint(1,n===1?1:2);
+}
+$('first').oninput=e=>setPoint(Number(e.target.value),second);
+$('second').oninput=e=>setPoint(first,Number(e.target.value));
+$('equal').onclick=()=>setSizes(1);$('unequal').onclick=()=>setSizes(2);
+$('reset').onclick=()=>setSizes(a);
+$('balance').onclick=()=>setPoint(Math.sqrt(sum),Math.sqrt(sum));
+$('reach').onclick=()=>setPoint(first,first>=cap?0:Math.min(cap,Math.sqrt(2*sum-first**2)));
+function locate(evt){
+ const p=new DOMPoint(evt.clientX,evt.clientY).matrixTransform(plane.getScreenCTM().inverse());
+ setPoint(Math.round((p.x-originX)*range/W*100)/100,Math.round((originY-p.y)*range/W*100)/100);
+}
+plane.addEventListener('pointerdown',e=>{if(e.button!==0)return;plane.setPointerCapture(e.pointerId);locate(e)});
+plane.addEventListener('pointermove',e=>{if(plane.hasPointerCapture(e.pointerId))locate(e)});
+drawCurve();
+
+let copies=1,chosen=[],best=[],edges=[];
+const allowed=(r,c)=>Array.from(r).every((v,k)=>(v==='0')!==(c[k]==='0'));
+function makeBoard(n){
+  copies=n;chosen=[];edges=[];best=[];
+  const dim=3**n,board=$('board'),words=Array.from({length:dim},(_,i)=>i.toString(3).padStart(n,'0'));
+  board.replaceChildren();board.style.gridTemplateColumns='repeat('+(dim+1)+',minmax(0,1fr))';
+  press('one',n===1);press('two',n===2);
+  function blank(t,cls){
+    let z=document.createElement('span');z.className=cls;z.textContent=t;z.setAttribute('aria-hidden','true');board.append(z);
+  }
+  blank('','blank');words.forEach(w=>blank(w,'blank'));
+  for(const r of words){
+    blank(r,'blank');
+    for(const c of words){
+      if(!allowed(r,c)){blank('0','cell out');continue}
+      const button=document.createElement('button'),e={r,c,button};
+      button.className='cell on';button.setAttribute('aria-label','第 '+r+' 行第 '+c+' 列');button.textContent='1';
+      button.onclick=()=>toggle(e);board.append(button);edges.push(e);
+    }
+  }
+  const taken=new Map();
+  function add(r,seen){
+    for(const e of edges){
+      if(e.r!==r||seen.has(e.c))continue;
+      seen.add(e.c);
+      if(!taken.has(e.c)||add(taken.get(e.c).r,seen)){taken.set(e.c,e);return true}
+    }
+    return false;
+  }
+  words.forEach(r=>add(r,new Set()));best=Array.from(taken.values());
+  $('boardExplain').textContent=n===1?'一个亮格就是一条记录。把一份表中挑出的两格分别与另一份的两格配对，能挑出四格。点击“两份合在一起”，看看还能多选几格。':'行号与列号都由两个数字拼成。只有两份表上对应的格子都等于 1，新格子才等于 1。';
+  updateBoard();
+}
+function toggle(e){
+ if(chosen.includes(e))chosen=chosen.filter(p=>p!==e);
+ else if(chosen.some(p=>p.r===e.r||p.c===e.c)){
+   $('boardHint').textContent='这个格子和已选记录共用了行或列。可以再次点击已选的格子撤销。';return;
+ }else chosen.push(e);
+ updateBoard();
+}
+function updateBoard(){
+ for(const e of edges){
+    const on=chosen.includes(e),busy=!on&&chosen.some(p=>p.r===e.r||p.c===e.c);
+    e.button.classList.toggle('busy',busy);e.button.setAttribute('aria-pressed',String(on));
+    e.button.textContent=on?'✓':'1';
+ }
+ $('score').textContent=chosen.length+' / '+best.length;
+ $('boardHint').textContent=chosen.length===best.length?(copies===1?'选满了。换成两份，试试能否超过四格。':'六格全部选好了。没有重复的行或列。'):chosen.length?'继续选择蓝色格子，或再次点击已选格子撤销。':'点击亮着的 1，试着选出'+(copies===1?'两':'六')+'格。';
+}
+$('one').onclick=()=>makeBoard(1);$('two').onclick=()=>makeBoard(2);
+$('clearBoard').onclick=()=>{chosen=[];updateBoard()};
+$('showBest').onclick=()=>{chosen=best.slice();updateBoard()};
+makeBoard(1);
+
+const original=[[[0,0],[0,0]],[[0,1],[1,1]],[[1,0],[1,2]],[[1,1],[2,0]]];
+let sx=0,sy=0,tagged=false;
+function extendTable(){
+ const rows=[];
+ original.forEach((r,i)=>{
+   for(let a=0;a<2;a++)for(let b=0;b<2;b++){
+     rows.push({x:[2*r[0][a]+a,2*r[0][1-a]+1-a],y:[2*r[1][b]+b,2*r[1][1-b]+1-b],
+        label:'ABCD'[i]+(a? '右':'左')+(b?'右':'左'),type:a||b?'add':'base'});
+   }
+ });
+ for(let x=0;x<4;x++)for(let y=0;y<6;y++){
+   if(!rows.some(r=>r.x[0]===x&&r.y[0]===y))rows.push({x:[x,x],y:[y,y],label:'补',type:'copy'});
+ }
+ return rows;
+}
+const extended=extendTable();
+function project(){
+ const rows=tagged?extended:original.map((r,i)=>({x:r[0],y:r[1],label:'ABCD'[i],type:'base'}));
+ const host=$('tiles'),nx=tagged?4:2,ny=tagged?6:3;
+ host.replaceChildren();host.style.gridTemplateColumns='26px repeat('+ny+',minmax(0,1fr))';
+ const code=i=>tagged?String(Math.floor(i/2))+(i%2?'右':'左'):String(i);
+ function box(v,cls,desc){const d=document.createElement('div');d.className=cls;d.textContent=v;if(desc)d.title=desc;host.append(d)}
+ box('','lbl');for(let j=0;j<ny;j++)box(code(j),'lbl');
+ for(let i=0;i<nx;i++){
+   box(code(i),'lbl');
+   for(let j=0;j<ny;j++){
+     const matches=rows.filter(r=>r.x[sx]===i&&r.y[sy]===j);
+     if(matches.length>1)throw new Error('记录存在投影冲突');
+     const r=matches[0];
+     if(!r)box('空','entry missing');
+     else box(r.label,'entry '+r.type,'第一对 '+r.x.map(code).join('、')+'，第二对 '+r.y.map(code).join('、'));
+   }
+ }
+ for(const i of [0,1]){press('x'+i,sx===i);press('y'+i,sy===i)}
+ $('tagExplain').textContent=tagged?'每个数字都带上了左右来源。交换每一对的两端，得到 16 条记录。再补上 8 条，两对的两端各自填成一样。现在四种读法都能恰好填满 24 格。':'试着填上两个左端读出 (0, 2) 的那条记录。切换第一对到右端，会发现第一对的右端只能填 0。恢复第一对到左端，再把第二对切换到右端，就能得出它只能填 2。可是两个右端的 (0, 2) 已经被 C 占用了。';
+ $('tileCaption').textContent=tagged?'行和列都标了来源。A左左表示 A 的两对都保留原方向，A右左表示只交换了第一对。紫色格子是补入的记录。':'行表示第一对的'+(sx?'右':'左')+'端，列表示第二对的'+(sy?'右':'左')+'端。'+(sx&&sy?'C 已占用第 0 行、第 2 列。':'橙色空格是缺少的组合。');
+}
+for(let i=0;i<2;i++){
+ $('x'+i).onclick=()=>{sx=i;project()};$('y'+i).onclick=()=>{sy=i;project()};
+}
+$('tag').onclick=()=>{tagged=true;project()};$('orig').onclick=()=>{tagged=false;sx=0;sy=0;project()};
+project();
+
+const cutsInfo=[
+ ['三支箭头排成直线','只能用一种分法时，每对数字都需要完整传递。三个各有 d 种值的数字，组合起来有 d³ 种可能，正好需要 d³ 项。','三支长度为 1 的箭头同向相加，得到 3。'],
+ ['两支同向，另一支垂直','把两对数字合成一对，就成了 d² 与 d 两种规模。代入前面的圆弧公式，两种分法共同的临界指数为 √(2² + 1²) = √5。','两条直角边长为 2 和 1，斜边长为 √5。'],
+ ['三支箭头组成等边三角形','三支箭头的和为零。去掉这个恰好抵消的分法，另外三种分法都可以看作翻转其中一支。翻转会让总和改变两个单位，所以三种长度恰好都是 2。','虚线是翻转前的第三支箭头。翻转后，从起点到终点的距离为 2。'],
+ ['三支箭头互相垂直','可以使用全部四种分法时，就能把三支箭头放到三个互相垂直的方向。怎样翻转都不影响总长度。空间对角线长为 √(1² + 1² + 1²) = √3。','等长的三条边沿三个空间方向延伸，橙色虚线表示空间对角线。']
+];
+function drawArrows(k){
+ const [title,text,cap]=cutsInfo[k-1];
+ $('cutTitle').textContent=title;$('cutExplanation').textContent=text;$('arrowCaption').textContent=cap;
+ const el=$('arrowFig');let g='';
+ const arrow=(x,y,u,v,c,dashed=false)=>{
+   const t=Math.atan2(v-y,u-x),sz=10;
+   g+=line(x,y,u,v,c,3.5,'stroke-linecap="round"'+(dashed?' stroke-dasharray="5 7"':''));
+   const points=[[u,v],[u-sz*Math.cos(t-.55),v-sz*Math.sin(t-.55)],[u-sz*Math.cos(t+.55),v-sz*Math.sin(t+.55)]];
+   g+='<polygon points="'+points.map(p=>p.join(',')).join(' ')+'" fill="'+c+'"/>';
+ };
+ const label=(x,y,s,c=pale)=>g+=svgText(x,y,s,c,16);
+ const dot=(x,y)=>g+=circle(x,y,5,'#e0eafa');
+ if(k===1){
+  for(let i=0;i<3;i++){arrow(46+96*i,118,142+96*i,118,[mint,sky,lilac][i]);label(94+96*i,100,'1')}
+  dot(46,118);dot(334,118);g+=line(46,152,334,152,warm,2,'stroke-dasharray="6 6"');label(190,182,'3',warm)
+ }
+ if(k===2){
+  arrow(73,177,180,177,mint);arrow(180,177,287,177,sky);arrow(287,177,287,70,lilac);
+  g+=line(73,177,287,70,warm,2.5,'stroke-dasharray="6 6"');dot(73,177);dot(287,70);
+  label(180,203,'2');label(308,128,'1');label(168,106,'√5',warm)
+ }
+ if(k===3){
+  arrow(76,167,133,167-57*Math.sqrt(3),mint);arrow(133,167-57*Math.sqrt(3),190,167,sky);
+  arrow(190,167,76,167,'#8897b8',true);arrow(190,167,304,167,lilac);
+  dot(76,167);dot(304,167);g+=line(76,201,304,201,warm,2.5,'stroke-dasharray="6 6"');
+  label(190,228,'2',warm);label(90,110,'1');label(177,110,'1');label(244,149,'1');
+  label(76,190,'起点');label(304,190,'终点');
+ }
+ if(k===4){
+   const points=[[94,209],[222,209],[294,160],[166,160],[94,93],[222,93],[294,44],[166,44]];
+   for(let i=0;i<8;i++){const p=points[i];for(const j of [i-i%4+(i+1)%4,i+4])if(j<8)g+=line(...p,...points[j],'#627a9b',1.7)}
+   arrow(...points[0],...points[1],mint);arrow(...points[1],...points[2],sky);arrow(...points[2],...points[6],lilac);
+   g+=line(...points[0],...points[6],warm,2.5,'stroke-dasharray="6 6"');dot(...points[0]);dot(...points[6]);label(204,151,'√3',warm)
+ }
+ el.innerHTML=g;
+ document.querySelectorAll('[data-k]').forEach(q=>q.setAttribute('aria-pressed',String(Number(q.dataset.k)===k)));
+}
+document.querySelectorAll('[data-k]').forEach(q=>q.onclick=()=>drawArrows(Number(q.dataset.k)));
+drawArrows(3);
+
+function entropy(p){
+  return p===1||p===0?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p);
+}
+function drawEntropy(n){
+  const p=n/100,bits=entropy(p),crit=Math.SQRT2*bits;
+  $('prob').value=n;$('probVal').textContent=n+'%';
+  $('bits').textContent=bits.toFixed(4);$('entropyCritical').textContent=crit.toFixed(4);
+  $('probExplain').textContent=n===100?'每次都能猜中两个数字。只有一条记录有分数，一项就足够。':n===50?'两个结果同样常见。每个数字都带来整整一比特信息，因此回到了等权复制表的临界值 √2。':'每次数字都更可能取 0。重复很多次时，允许相似度趋向 1，所需的共同指数可从 1.4142 降到 '+crit.toFixed(4)+' 附近。';
+  const x=p=>53+339*(p-.5)*2,y=b=>238-131*b;
+  let g='',path='';
+  for(const val of [0,.5,1,Math.SQRT2]){
+    g+=line(x(.5),y(val),x(1),y(val),val===0?'#8696b4':'#405472',1)+svgText(44,y(val)+5,val>1?'√2':val,pale,14,'end');
+  }
+  for(let i=5;i<=10;i++){
+    g+=svgText(x(i/10),261,i*10+'%',pale,14);
+  }
+  for(let i=0;i<=400;i++){
+    let p=.5+i/800;
+    path+=(i?' L ':'M ')+x(p)+' '+y(entropy(p)*Math.SQRT2);
+  }
+  g+='<path d="'+path+' L '+x(1)+' 238 L 53 238 Z" fill="#91e1c213"/>';
+  g+='<path d="'+path+'" fill="none" stroke="'+mint+'" stroke-width="3"/>';
+  g+=line(x(p),y(crit),x(p),238,warm,1.6,'stroke-dasharray="5 5"')+circle(x(p),y(crit),7,warm,'stroke="#1b273c" stroke-width="3"');
+  g+=svgText(53,22,'共同临界指数',sky,15,'start');
+  g+=svgText(clip(x(p)+4,88,385),y(crit)-15,crit.toFixed(4),warm,16,'middle','font-weight="600"');
+  $('entropyPlot').innerHTML=g;
+}
+$('prob').oninput=e=>drawEntropy(Number(e.target.value));
+$('fair').onclick=()=>drawEntropy(50);$('skew').onclick=()=>drawEntropy(90);$('sure').onclick=()=>drawEntropy(100);
+drawEntropy(90);
+
+</script>
+</body></html>

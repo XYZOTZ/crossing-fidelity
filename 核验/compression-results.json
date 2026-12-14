@@ -1,0 +1,98 @@
+{
+  "moments": [
+    {
+      "input": [
+        2,
+        2
+      ],
+      "output": [
+        1,
+        1
+      ],
+      "assignments": 625,
+      "mass": 4096,
+      "expected_trace": 14,
+      "expected_squared_norm": 632,
+      "partial_norms": [
+        118,
+        126
+      ]
+    },
+    {
+      "input": [
+        2,
+        2
+      ],
+      "output": [
+        2,
+        1
+      ],
+      "assignments": 15625,
+      "mass": 262144,
+      "expected_trace": 28,
+      "expected_squared_norm": 2120,
+      "partial_norms": [
+        204,
+        122
+      ]
+    },
+    {
+      "input": [
+        2,
+        2
+      ],
+      "output": [
+        1,
+        2
+      ],
+      "assignments": 15625,
+      "mass": 262144,
+      "expected_trace": 28,
+      "expected_squared_norm": 1948,
+      "partial_norms": [
+        108,
+        126
+      ]
+    },
+    {
+      "input": [
+        3,
+        2
+      ],
+      "output": [
+        1,
+        2
+      ],
+      "assignments": 78125,
+      "mass": 2097152,
+      "expected_trace": 54,
+      "expected_squared_norm": 6984,
+      "partial_norms": [
+        387,
+        623
+      ]
+    },
+    {
+      "input": [
+        2,
+        3
+      ],
+      "output": [
+        2,
+        1
+      ],
+      "assignments": 78125,
+      "mass": 2097152,
+      "expected_trace": 54,
+      "expected_squared_norm": 6728,
+      "partial_norms": [
+        331,
+        425
+      ]
+    }
+  ],
+  "hessian_examples": 900,
+  "exponent_tests": 15729,
+  "spectrum_sizes": 10000,
+  "total_assignments": 188125
+}

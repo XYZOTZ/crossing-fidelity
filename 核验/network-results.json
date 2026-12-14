@@ -1,0 +1,116 @@
+{
+  "exhaust_small": [
+    {
+      "relabellings": 512,
+      "boundaries": 4096,
+      "projections": 1536
+    },
+    {
+      "relabellings": 512,
+      "boundaries": 32768,
+      "projections": 1536
+    },
+    {
+      "relabellings": 512,
+      "boundaries": 4096,
+      "projections": 1024
+    }
+  ],
+  "nonadditive_example": {
+    "words": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1,
+        2
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        1,
+        2,
+        1
+      ],
+      [
+        2,
+        2,
+        0,
+        2
+      ]
+    ],
+    "relabellings": 6,
+    "boundaries": 354294,
+    "projections": 24
+  },
+  "check_affine_system": {
+    "tiles": 16,
+    "checks": 47,
+    "variables": 188,
+    "incoming": 62,
+    "rank_trials": 54,
+    "seed": 20261214
+  },
+  "check_inner_products": {
+    "signed_permutation_cases": 4096,
+    "input_gram": [
+      17992,
+      1122,
+      128
+    ],
+    "summed_output_gram": [
+      36847616,
+      2297856,
+      262144
+    ]
+  },
+  "check_block_alphabet": {
+    "binary_tables": 1820,
+    "binary_solutions": 0,
+    "two_copy_size": 16,
+    "projections": 6
+  },
+  "check_modular_projection": {
+    "tests": 48,
+    "n": 6,
+    "denominator_bits": 1,
+    "congruence_bits": 4,
+    "small_cutoff": 2,
+    "divisible_cutoff": 2,
+    "residual_exponent": 9
+  }
+}

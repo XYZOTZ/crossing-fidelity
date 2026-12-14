@@ -1,0 +1,135 @@
+{
+  "cases": [
+    {
+      "moduli": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "groups": 374,
+      "orders": 44880,
+      "cuts": 11968,
+      "prefixes": 224400
+    },
+    {
+      "moduli": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "groups": 212,
+      "orders": 5088,
+      "cuts": 3392,
+      "prefixes": 20352
+    },
+    {
+      "moduli": [
+        4,
+        4,
+        2
+      ],
+      "groups": 54,
+      "orders": 324,
+      "cuts": 432,
+      "prefixes": 972
+    },
+    {
+      "moduli": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "groups": 118,
+      "orders": 2832,
+      "cuts": 1888,
+      "prefixes": 11328
+    },
+    {
+      "moduli": [
+        8,
+        4,
+        2
+      ],
+      "groups": 81,
+      "orders": 486,
+      "cuts": 648,
+      "prefixes": 1458
+    },
+    {
+      "moduli": [
+        2,
+        6,
+        3
+      ],
+      "groups": 30,
+      "orders": 180,
+      "cuts": 240,
+      "prefixes": 540
+    },
+    {
+      "moduli": [
+        9,
+        3,
+        3
+      ],
+      "groups": 50,
+      "orders": 300,
+      "cuts": 400,
+      "prefixes": 900
+    },
+    {
+      "moduli": [
+        12,
+        6,
+        2
+      ],
+      "groups": 162,
+      "orders": 972,
+      "cuts": 1296,
+      "prefixes": 2916
+    },
+    {
+      "moduli": [
+        4,
+        4,
+        4
+      ],
+      "groups": 129,
+      "orders": 774,
+      "cuts": 1032,
+      "prefixes": 2322
+    },
+    {
+      "moduli": [
+        2,
+        4
+      ],
+      "groups": 8,
+      "orders": 16,
+      "cuts": 32,
+      "prefixes": 32
+    },
+    {
+      "moduli": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "groups": 32,
+      "orders": 768,
+      "cuts": 512,
+      "prefixes": 3072
+    }
+  ],
+  "total": {
+    "groups": 1250,
+    "orders": 56620,
+    "cuts": 21840,
+    "prefixes": 268292
+  }
+}

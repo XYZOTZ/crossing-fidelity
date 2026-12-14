@@ -1,0 +1,119 @@
+{
+  "two_pairs": {
+    "dimensions": [
+      2,
+      2
+    ],
+    "numbers_by_size": {
+      "0": 1,
+      "1": 16,
+      "2": 56,
+      "3": 48,
+      "4": 12
+    },
+    "tests": 133,
+    "no_completion_in_original_dimensions": 0
+  },
+  "mixed_pairs": {
+    "dimensions": [
+      2,
+      3
+    ],
+    "numbers_by_size": {
+      "0": 1,
+      "1": 36,
+      "2": 378,
+      "3": 1392,
+      "4": 1836,
+      "5": 864,
+      "6": 144
+    },
+    "tests": 4651,
+    "no_completion_in_original_dimensions": 72,
+    "example": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    ]
+  },
+  "three_pairs_up_to_three_rows": {
+    "dimensions": [
+      2,
+      2,
+      2
+    ],
+    "numbers_by_size": {
+      "0": 1,
+      "1": 64,
+      "2": 1184,
+      "3": 8064
+    },
+    "tests": 9313
+  },
+  "double_star": {
+    "maximum_matchings": [
+      2,
+      6,
+      14,
+      42,
+      102,
+      306,
+      758
+    ],
+    "limiting_squared_rate": 8,
+    "relative_mass": "2/3"
+  },
+  "averaging": {
+    "exact_rational_cases": 20
+  },
+  "phase_geometry": {
+    "budget_pairs": 59872,
+    "impossible": 45218,
+    "shifted": 7486,
+    "full_cut": 7168,
+    "direct_optimizations": 142,
+    "exponent_at_one": 0.04818815858865655
+  },
+  "pauli_identity": {
+    "stabilizer_states": 512,
+    "pauli_coefficients": 32768,
+    "nonreal": 1792
+  }
+}

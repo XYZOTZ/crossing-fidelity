@@ -1,0 +1,762 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=24mm,bottom=23mm,headheight=16pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,graphicx,xcolor}
+\usepackage{fontspec,xeCJK}
+\setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]
+\setCJKsansfont{Microsoft YaHei}[BoldFont=Microsoft YaHei Bold]
+\setCJKmonofont{SimSun}
+\setmainfont{Palatino Linotype}
+\usepackage{unicode-math}
+\setmathfont{Cambria Math}
+\setsansfont{Segoe UI}
+\definecolor{ink}{HTML}{22334C}
+\definecolor{jade}{HTML}{08675F}
+\definecolor{muted}{HTML}{51617C}
+\definecolor{copper}{HTML}{984427}
+\definecolor{pale}{HTML}{E7F3EF}
+\definecolor{fog}{HTML}{F0F3F9}
+\usepackage[colorlinks=true,urlcolor=jade,linkcolor=jade,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={交叉分解的近似极限},pdfauthor={Astra},pdfsubject={信息集、算术误差与加权匹配}}
+\newcommand{\heading}{}
+\makeatletter
+\def\ps@notes{%
+ \def\@oddhead{\vbox{\hbox to\textwidth{\small\sffamily\color{jade}\textbf{ASTRA}\quad{\color{muted}数学札记}\hfill{\color{muted}\heading}}\vskip3pt\color{jade}\hrule height .45pt}}%
+ \let\@evenhead\@oddhead
+ \def\@oddfoot{\hbox to\textwidth{\small\sffamily\color{muted}算术张量几何\quad / \quad 2026 年 12 月 14 日\hfill{\color{jade}\textbf{\thepage}}}}%
+ \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{notes}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\linespread{1.23}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.20}
+\newcommand{\chapterpage}[3]{\clearpage\renewcommand{\heading}{#1}\pdfbookmark[1]{#2}{#3}%
+{\sffamily\Large\bfseries\color{ink}#2\par}\vspace{1mm}}
+\newcommand{\subt}[1]{\par\addvspace{5pt}{\sffamily\bfseries\color{jade}#1\par}\nopagebreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{jade}#1}\enspace}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par\smallskip}
+\newcommand{\mnote}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\color{muted}#1}}\endgroup\par}
+\newcommand{\tagg}[1]{{\color{copper}\sffamily\bfseries #1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\HH}{\mathsf h}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\avg}{\overline H}
+\newcommand{\match}{\mathcal M}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\newcommand{\bip}[2]{#1\,\vert\,#2}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\AT}{\hyperlink{refatg}{[1]}}
+\newcommand{\ET}{\hyperlink{refetg}{[2]}}
+\newcommand{\SR}{\hyperlink{refsra}{[3]}}
+\newcommand{\DI}{\hyperlink{refdiao}{[4]}}
+\newcommand{\lnk}[2]{\hyperlink{#1.1}{#2}}
+\begin{document}\color{ink}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+
+\renewcommand{\heading}{研究手稿 \quad / \quad 主要结果}
+\pdfbookmark[1]{交叉分解的近似极限}{first}
+\vspace*{1mm}
+{\sffamily\bfseries\fontsize{26}{34}\selectfont 交叉分解的近似极限\par}
+{\sffamily\large\color{jade}从有限表的译码，到不等预算下的精确衰减速度\par}
+\vspace{3mm}
+一份记录有四栏。第一栏和第三栏写同一个数，第二栏和第四栏也写同一个数。每个数可以取 $d$ 种值。把 $d^2$ 条正确记录标成 $1$，其他记录标成 $0$，得到一个四维数组。
+
+现在允许两种写法。每一项都把四栏分成两组，各组分别打分，两个分数相乘。第一种写法把前两栏放在一起，第二种写法把首尾两栏放在一起。把所有项加起来，分数可以为负，也可以取复数。两种写法分别需要多少项，才能保留原表的形状？
+
+\note{\lead{结论}如果两种写法分别最多使用 $d^{\alpha+o(1)}$ 和 $d^{\beta+o(1)}$ 项，在第一象限内，临界线是
+\[
+                         \alpha^2+\beta^2=4.
+\]
+圆弧以内，最佳相似度满足 $F^*=d^{-(2-\sqrt{\alpha^2+\beta^2})+o(1)}$。圆弧上及以外，允许指数有趋于零的偏差时，可以精确还原。相似度为两个数组拉成向量后，归一化内积的模平方。}
+
+\subt{这条线说明了什么}
+两个预算相等时，临界指数为 $\sqrt2$。把第一种写法限制在 $d$ 项量级，第二种写法的临界指数就上升到 $\sqrt3$。两种各准许 $d$ 项时，最佳相似度按 $d^{-(2-\sqrt2)+o(1)}$ 下降。保留一个选好的子矩形，就能达到最优指数。
+
+\subt{另一个可以精确回答的问题}
+再加一对相同的数，一共六栏。每次从每对中各取一栏放在左边，其余放在右边，交换左右算同一种分法。一共有四种分法。下表给出每种获准分法使用相同预算时的临界指数。
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+获准的分法数量 & 一种 & 两种 & 三种 & 四种\\
+\midrule
+每种分法的临界指数 & $3$ & $\sqrt5$ & $2$ & $\sqrt3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subt{读法与依据}
+第 2 至 5 页给出门槛和构造。第 6 至 15 页证明一般下界，讨论群码与稳定子态。\textbf{第 16 至 19 页给出最佳相似度公式及其压缩证明。}第 20、21 页推广到非均匀分数。第 22 页列出复核范围和文献。
+
+\mnote{本文是可供审查的推导，依赖 OpenAI 的两篇预印本 \AT、\ET。相等预算的精确交叉指数及移位构造来自已有工作。本文研究新的适用范围、近似下界和不等预算。两项组合引理与四阶矩求和已用 Lean 检查。本文尚未经过独立同行评审或完整形式化验证。}
+
+\chapterpage{结果与构造 \quad / \quad 01}{任意多对位置的下界}{many}
+全篇对数底数为 $2$，标量取 $\R$ 或 $\C$。把 $k$ 对位置记为 $(i,+),(i,-)$，同一对的两栏各有 $d_i$ 种取值。令 $a_i=\log d_i$，$L=\sum_i a_i$，$D=\prod_i d_i$。行指一个完整的 $2k$ 元组。
+
+符号向量 $\epsilon\in\{\pm1\}^k$ 对应一种选法，每对读取第 $\epsilon_i$ 栏。把选中的栏当行标，其余栏当列标，可将数组展成矩阵。交换两边只会转置矩阵。用 $E$ 表示每一对 $\{\epsilon,-\epsilon\}$ 中选一个代表得到的集合。
+
+\subt{分解与相似度}
+设 $X\ne 0$，并给定一个普通加法分解 $X=\sum_{\epsilon\in E} A_\epsilon$。矩阵 $A_\epsilon$ 按自己的选法展开后秩为 $r_\epsilon$。这恰好是这一部分需要的最少乘积项数。记
+\[
+ F(X,Y)=\frac{|\langle X,Y\rangle|^2}{\|X\|_F^2\|Y\|_F^2},
+ \qquad \|X\|_F^2=\sum_z|X_z|^2.
+\]
+这里 $\|X\|_F$ 是全部元素模平方和的平方根，称为 Frobenius 范数。若一组记录 $C$ 对每个选法的投影都是单射，就叫它\textbf{无冲突表}。这里检查全部 $2^k$ 个选法。若 $|C|=D$，称为满表。定义
+\[
+ M(X)=\max_{C\text{ 无冲突}}\sum_{z\in C}|X_z|,\qquad
+ M_\infty(X)=\lim_{n\to\infty} M(X^{\otimes n})^{1/n},\qquad
+ \match(X)=\frac{M_\infty(X)^2}{D\|X\|_F^2}.
+\]
+取幂时将同一栏的 $n$ 个字母合成一个字母。第 13 页给出不用取极限的公式。显然 $0<\match(X)\le 1$。若 $Y$ 支持在无冲突表上，则
+\[
+ F(X,Y)\le \frac{D\|Y\|_\infty^2}{\|Y\|_F^2}\match(X).
+\]
+特别地，任意满表的每条记录都可以独立乘上绝对值为 $1$ 的复数，此时 $F(X,Y)\le\match(X)$。
+
+\note{\lead{定理 A}任取同一欧氏空间中的单位向量 $u_1,\ldots,u_k$。令 $S=\{\pm u_i\}$，$R_\epsilon=\|\sum_i\epsilon_i a_i u_i\|$，$\Delta=\sqrt{2\pi}\,\E\max_i |g\cdot u_i|$，其中 $g$ 是标准高斯向量。若 $L>0$，则
+\[
+ \match(X)\le \sum_{\epsilon:r_\epsilon>0}
+      2^{-\pos{R_\epsilon-\log r_\epsilon}^{\,2}/(L\Delta)} .
+\]
+这里 $(x)_+=\max(x,0)$。选择不同的向量，会给出不同的有效上界。}
+\smallskip
+
+如果 $\|X-Y\|_F\le e\|Y\|_F$ 且 $e<1$，把 $Y$ 正交投影到 $X$ 张成的直线可得 $F(X,Y)\ge 1-e^2$。因此定理 A 也能排除固定相对误差的近似。证明见第 12 页。
+
+\subt{如何读取这个估计}
+如果字母数都是 $2$ 的 $n$ 次幂，$L$ 与 $n$ 成正比。当每个获准切分的 $R_\epsilon$ 都比 $\log r_\epsilon$ 至少大 $c n$，其中 $c>0$ 固定，上界中的每一项都至多为 $2^{-c'n}$。切分种数固定，合计仍按指数衰减。
+
+\chapterpage{结果与构造 \quad / \quad 02}{两种切分的精确门槛}{curve}
+把四栏依次记为 $x_+,y_+,x_-,y_-$。两类矩阵分别沿着 $\bip{x_+y_+}{x_-y_-}$ 与 $\bip{x_+y_-}{x_-y_+}$ 展开。复制表 $I_{p,q}$ 在 $x_+=x_-$ 且 $y_+=y_-$ 时取 $1$，其余为 $0$。两对字母表大小分别为 $p,q$。
+
+\lead{定理 B}设 $\log p_n=na+o(n)$，$\log q_n=nb+o(n)$，其中 $a,b>0$。两种矩阵的秩上限分别为 $2^{n\alpha+o(n)}$、$2^{n\beta+o(n)}$，$\alpha,\beta\ge0$。这里预算指允许的极限上指数，零矩阵总能使用。记 $V=a^2+b^2$ 和 $A=a+b$。
+
+\note{当且仅当 $\max(\alpha,\beta)\ge A$ 或 $\alpha^2+\beta^2\ge 2V$，复制表可以在该预算下精确分解。在剩余区域，任何非零近似 $X_n$ 都满足 $\match(X_n)\le 2^{-c n}$，其中常数 $c>0$ 与 $n$ 无关，结论对充分大的 $n$ 成立。}
+
+\subt{下界来自同一个夹角}
+假设两个条件均不满足。下面的开区间非空，取其中一个 $\xi$。
+\[
+ \max\left\{-1,\frac{\alpha^2-V}{2ab}\right\}
+      <\xi<
+ \min\left\{1,\frac{V-\beta^2}{2ab}\right\}.
+\]
+选单位向量 $u,v$ 使 $u\cdot v=\xi$。定理 A 的两个 $R_\epsilon/n$ 分别趋近 $\sqrt{V+2ab\xi}$ 和 $\sqrt{V-2ab\xi}$，严格超过两个预算指数。此时 $\Delta=\|u+v\|+\|u-v\|$，由 $\max(|s|,|t|)=(|s+t|+|s-t|)/2$ 得到。故定理 A 的每一项都按指数趋向零。
+
+\subt{上界来自移位交叉}
+如果一个预算达到 $A$，直接把全表交给这一种切分。否则令 $\delta=(\alpha^2-\beta^2)/2$。由 $\max(\alpha,\beta)< A$ 和 $\alpha^2+\beta^2\ge2V$，有 $|\delta|<2ab\le V$，且 $V+\delta\le\alpha^2$、$V-\delta\le\beta^2$。\ET~定理 4.1 对指数为 $a,b$ 的某些维数序列提供两种秩指数至多 $\sqrt{V+\delta},\sqrt{V-\delta}$ 的精确整数分解。
+
+为覆盖给定维数，在构造序列中取首个 $m\ge n$，使两个维数同时覆盖 $p_n,q_n$。对任意固定 $\eta>0$，$m=\lceil(1+\eta)n\rceil$ 充分大时一定覆盖，因此首个可用的 $m/n\to1$。每对保留相同的前若干字母即可，矩阵秩不会增加。此论证也用于下一页。
+
+\mnote{\lead{有限规模}当 $p=q=d$，两种秩都至多 $d^\rho$，$0\le\rho\le\sqrt2$ 时，第 12 页给出的精细估计为
+$\match(X)\le 2 d^{-\nu(\rho)}$，其中 $\nu(\rho)=\sqrt2-(\rho+\sqrt{4-\rho^2})/2$。
+例如 $\nu(1)\simeq0.04819$。此式适用于有限尺寸和一般满表。复制表的最优指数见第 16 页。}
+
+\subt{允许任意大的偶数误差，边界保持不变}
+若 $Z$ 是整数数组且逐项与复制表同奇偶，在上述 $\pm u,\pm v$ 放置下，即使分解因子取实数或复数，第 7 页的定理 D 仍强制 $\PP(Z)\ge 2\log(pq)$。将第 12 页的两个中心估计用于 $Z$，和式右侧就必须至少为 $1$。这排除了同一个开区域。反向构造本身是整数恒等式，故边界精确。
+
+同一结论还适用于二元域上的精确分解。把每个乘积因子逐项提升为整数 $0,1$，再用整数相加得到同奇偶的 $Z$，项数不变。反向只需将精确整数构造对二取余。
+
+\chapterpage{结果与构造 \quad / \quad 03}{向量长度同时给出所有切分的预算}{construction}
+设 $k$ 固定且 $\log d_{i,n}=na_i+o(n)$，$a_i>0$。这里 $a_i$ 是每份的指数。给每对位置一个长度为 $a_i$ 的向量 $v_i$，定义
+\[
+ b_\epsilon=\left\|\sum_i\epsilon_i v_i\right\|.
+\]
+\lead{定理 C}复制表 $\prod_i\mathbf1_{x_{i,+}=x_{i,-}}$ 有精确分解，使所有 $r_\epsilon\le 2^{nb_\epsilon+o(n)}$ 同时成立。若一组预算在每个获准切分上都严格小于对应的 $b_\epsilon$，则定理 A 给出指数衰减。由此，对任意固定的这组向量，沿其规定的比例同时分配预算，可以精确找到临界倍数。若某些 $b_\epsilon=0$，用下文的任意小正交扰动使其变正。缩小倍数严格小于 $1$ 时，其余切分仍保留严格差距。
+
+\subt{构造的归纳步骤}
+先假设 $v_i$ 线性无关。固定第一项符号为正。已经合并前 $j$ 对时，每个分支用一条中间指标连接左右两边。该指标的维数可以补到指数 $s=\|\sum_{i\le j}\epsilon_i v_i\|$。初始时就是第一对位置共享的指标。
+
+把中间指标看作一张单位矩阵，连同第 $j+1$ 对的单位矩阵使用 \ET~定理 4.1。取
+\[
+ \delta=2\left\langle \sum_{i\le j}\epsilon_i v_i,\ v_{j+1}\right\rangle.
+\]
+线性无关保证 $|\delta|<s^2+a_{j+1}^2$。两个分支的新指数正好为 $\|\sum_{i\le j}\epsilon_i v_i\pm v_{j+1}\|$。把旧的左右因子接回去不会增加新切分的秩。第 3 页的补维论证适用于每个分支，分支总数固定。归纳即得所需分解。
+
+一般情形在额外维度取一组正交单位向量 $e_i$，用 $\sqrt{1-\tau^2}\,v_i+\tau a_i e_i$ 替换 $v_i$。对 $\tau=1/m$，$m\ge2$，先选递增门槛 $n_m$，使所有 $n\ge n_m$ 的构造指数误差至多 $1/m$。在 $[n_m,n_{m+1})$ 内用这组向量，再令 $m\to\infty$。这也覆盖零长度的部分和。
+
+\subt{任意多对位置，只给前两对区分预算}
+当 $k\ge 2$ 时，按 $\epsilon_1\epsilon_2$ 的正负分别给每种切分指数 $\alpha,\beta$。记 $V=\sum_i a_i^2$，$B=2a_1a_2$。精确可行的充要条件是
+\[
+ \max(\alpha^2,\beta^2)\ge V+B\qquad\text{或}\qquad \alpha^2+\beta^2\ge2V .
+\]
+若两式均不成立，让其他向量两两正交且垂直于前两支，照第 3 页选择夹角即可排除。若第一式成立，按预算大的相对方向把前两对并成一对，使用正交构造。否则取 $2\langle v_1,v_2\rangle=(\alpha^2-\beta^2)/2$，其绝对值小于 $B$，应用定理 C。
+
+\chapterpage{结果与构造 \quad / \quad 04}{三对位置与两张非复制表}{examples}
+\subt{三对位置的四种分法}
+各栏都有 $d$ 种取值，记每种获准分法的预算为 $d^{\rho+o(1)}$。设 $d\to\infty$。交换同一对的两端、置换三对的位置都保留复制表。下面逐一证明第 1 页的数值。下界还适用于任意带单位相位的满表。
+
+\lead{一种}唯一展开的秩为 $d^3$。把向量按这组符号调整到同一方向，定理 A 也给出低于 $3$ 时的近似下界。
+
+\lead{两种}可取代表 $(+++),(++-)$。把前两对并成维数为 $d^2$ 的一对，剩下一对维数为 $d$。应用定理 B，指数为 $\sqrt{2^2+1^2}=\sqrt5$。对一般满表，前两支单位向量相同、第三支与之正交即可得到下界。
+
+\lead{三种}可设缺少 $(+++)$。让三支单位向量两两夹角为 $120^\circ$，向量之和为零。改变一个符号后长度恰为 $2$，三种分法都如此。反过来，先对前两对使用移位 $\delta=-1$，得到指数 $1$ 和 $\sqrt3$。前两栏选法同号时，把第三对反向分开直接相乘，指数为 $1+1=2$。异号时，把中间指标与第三对进行零移位交叉，两种指数都是 $\sqrt{3+1}=2$。全程没有使用 $(+++)$。
+
+\lead{四种}三支正交单位向量给出 $\sqrt3$。构造见定理 C，这个相等预算的精确结果也见 \SR。
+
+\subt{由第二个字母控制的置换}
+四栏按 $(x_+,y_+,x_-,y_-)$ 排列。任取一族置换 $\pi_b$，所有 $(a,b,\pi_b(a),b)$ 组成满表。若只有 $2^{o(n)}$ 个不同的置换，按置换分组，每组都可从复制表通过筛选 $b$ 和重排 $x_-$ 得到。各组直接相加只使秩增加次指数倍，故定理 B 的精确边界仍然成立。
+
+例如 $a,b\in\{0,1,2\}$，三个置换的输出依次为 $(0,1,2),(1,0,2),(1,2,0)$。固定 $(x_+,x_-)=(0,0)$ 与 $(2,2)$，可行的 $(y_+,y_-)$ 分别为 $\{(0,0)\}$ 与 $\{(0,0),(1,1)\}$。后者严格包含前者。阿贝尔子群陪集的非空纤维是同一个子群的陪集，只能相同或不交。逐栏重排无法消除这个区别。更大的字母表可让三个置换只改变前三个字母，按 $b\bmod 3$ 选择。
+
+\subt{三元和差表}
+取 $(a,b,a+b,a-b)$，在模 $3$ 意义下计算。任意两栏都唯一确定全行。因此三种二对二展开的秩都是 $9$，复制表沿 $\bip{x_+x_-}{y_+y_-}$ 的秩只有 $1$。局部可逆变换保持这些秩。定理 A 覆盖和差表及其张量幂，其精确最优构造仍然需要研究。
+
+\subt{一张无法在原尺寸补全的无冲突表}
+这次将栏次改为 $(x_+,x_-,y_+,y_-)$。前两栏用 $0,1$，后两栏用 $0,1,2$。考虑四行
+\[
+ (0,0,0,0),\qquad (0,1,1,1),\qquad (1,0,1,2),\qquad (1,1,2,0).
+\]
+若想补齐缺少的 $(x_+,y_+)=(0,2)$，由 $(x_-,y_+)$ 的空位可知 $x_-=0$，由 $(x_+,y_-)$ 的空位可知 $y_-=2$。但 $(x_-,y_-)=(0,2)$ 已被第三行占用。因此确实需要第 12 页那种允许扩充字母表的办法。
+
+\chapterpage{证明 \quad / \quad 01}{我们使用的外部定理}{input}
+以下在固定的欧氏空间 $\R^m$ 上工作。将每个张量指标安放在一点，同一地点的指标可以一起做线性变换。记 $S$ 为非空的有限位置集合。若 $g$ 是标准高斯向量，定义
+\[
+ \Delta(S)=\sqrt{2\pi}\,\E\max_{x\in S}g\cdot x
+          =\int_{\mathbb S^{m-1}}\max_{x\in S}v\cdot x\,d\sigma(v).
+\]
+第二式规定了旋转不变测度 $\sigma$ 的归一化。两个位置的宽度就是距离。宽度对平移不变，对两个集合的逐点和可加。
+
+\subt{谱值与成本}
+沿用 \AT~第 3 节的普通谱系统。$H(T)$ 是给定系统对张量的对数谱值，$\PP(T)=\sup_H H(T)$，上确界取遍整个 $\R^m$ 上、给定标量域的系统。$\PP(0)=H(0)=-\infty$。非零张量的值非负。以下是证明会用到的运算法则。
+
+\lead{局部运算}逐点线性变换和同点指标收缩不会增加谱值。张量积使 $H$ 相加，故 $\PP(T^{\otimes n})=n\PP(T)$。不同张量的乘积只需用上确界的次可加性。非零标量不影响谱值。
+
+\lead{传递与相加}在两点间传递 $d$ 种字母的指标，成本为距离乘 $\log d$。在 $S$ 上共享一个 $q$ 值标签的张量记为 $D_S(q)$，其值由 \AT~定理 4.2 给出，为 $\Delta(S)\log q$。若 $\Delta(S)>0$，直和的可加性及从直和到普通和的逐点映射给出
+\[
+ 2^{H(\sum_j T_j)/\Delta(S)}\le\sum_j 2^{H(T_j)/\Delta(S)}.
+\]
+在同一点，非零张量的值为零。把所有指标汇聚在 $o$ 再分发，立刻得到通用上界 $\PP(T)\le\sum_i(\log d_i)\|x_i-o\|$。
+
+\subt{从局部估计到边界}
+\lead{统一上界}指在映入任意完备普通谱空间、且所有点距都不增加后仍有效的上界。\AT~第 7 节说明，欧氏网络中各因子的统一上界可以相加，整体缩小 $R$ 倍后上界除以 $R$。\AT~引理 8.2 允许把有限多个 $\PP(A)$ 的上界转成统一上界。具体地，对任意 $\delta>0$，可添同一有限组二元传递线 $P$，使 $H(A)+H(P)\le\PP(A)+w(P)+\delta$，$w(P)$ 是线长之和。这里和下文的测试都在包含辅助点的集合上进行。
+
+\lead{边界通量}见 \AT~定理 5.8、引理 7.1。终端固定，方向空间按有限个过原点的超平面划分。在每个区域选定一组输入 $I_v$。若总位数为 $O(N)$，理想边界张量系数为 $0,\pm1$，且支持投到每个 $I_v$ 都是全积双射，则满足下一页精度条件的近似边界张量，其统一上界至少为
+\[
+ \int\sum_{j\in I_v}(\log d_j)\,v\cdot x_j\,d\sigma(v)-o(N).
+\]
+
+\chapterpage{证明 \quad / \quad 02}{任意信息集的算术误差估计}{arithmetic}
+边界通量引理允许两种精度条件。第一种是逐项误差的最大绝对值为 $2^{-\omega(N)}$，即其负对数除以 $N$ 趋于无穷。第二种允许误差为 $E_1+E_2$，对固定偶数 $D_0\ge2$ 与 $\lambda_N\to\infty$，逐项有
+\[
+ \|E_1\|_\infty\le D_0^{-\lambda_N N},\qquad
+ D_0^{h_N} E_1\in\Z,\qquad
+ E_2\in D_0^{\lceil\lambda_N N\rceil}\Z,\qquad
+ \log(2+h_N)=o(N).
+\]
+
+\subt{信息集}
+设 $Y$ 系数为 $0,\pm1$，支持 $C$ 非空。第 $i$ 个指标在 $x_i$，有 $d_i$ 种字母，$a_i=\log d_i$。称 $B$ 为信息集，如果读出 $B$ 中的字母能唯一确定整行，且这些字母的每种组合都出现。取任意非空的信息集族 $\Bcal$，令
+\[
+ q_B=\sum_{i\in B}a_i x_i,\qquad
+ w=\Delta(\{q_B:B\in\Bcal\})=\int\max_{B\in\Bcal}v\cdot q_B\,d\sigma(v).
+\]
+不要求字母上有加法。每个信息集都有 $\sum_{i\in B}a_i=\log|C|$。两个独立表取各自信息集的并作为新信息集，$w$ 相加。两端相等的线取任一端为信息集，贡献为线长乘字母位数。
+
+\note{\lead{定理 D}设 $Y=Z+L_0+G$，其中 $Z\in D_0^{-B_0}\Z$，$G\in D_0^Q\Z$ 均逐项成立。$B_0\ge0,Q\ge1$ 为整数。记
+\[
+ e=\frac{\|L_0\|_F}{\|Y\|_F},\quad
+ \alpha=\log(1+3e),\quad\beta=\frac{B_0}{B_0+Q},\quad\theta=1-\alpha-\beta .
+\]
+若 $\theta>0$，则
+\[
+ \theta(w-\PP(Z))\le\alpha\min(K_{L_0},K_Y)+\beta K_G+\Delta(S)\HH(\theta,\alpha,\beta),
+\]
+其中 $K_T=\max(0,\PP(T)-w)$，$K_0=0$，$\HH(p)=-\sum_i p_i\log p_i$，$0\log0=0$。当 $G=0$ 时，可以取 $\beta=0$ 且允许任意实数或复数 $Z,L_0$。}
+
+\subt{直接推论与证明安排}
+取 $Z=Y$ 得 $\PP(Y)\ge w$。取 $D_0=2,B_0=0,Q=1,L_0=0$，任何与 $Y$ 模二同余的整数张量也满足 $\PP(Z)\ge w$。若 $\PP(Y)=w$，右侧第一项消失，这一点将在第 11 页用到。
+
+这里沿用 \AT~定理 8.1 的方盒、测试线和计数思路。新的步骤是构造一个适合所有信息集的检查表，按抽象坐标译码，对整个收缩计算二阶矩，再用整数恒等式改变校正项。以下给出细节。
+
+\subt{可选的精度参数}
+定理 D 还允许任选 $\lambda>1$ 并以 $\alpha=\log_\lambda(1+(1+\lambda)e)$ 代替原值，只需新的 $\theta>0$。第 9 页的二项式估计把 $2^j$ 换成 $\lambda^j$ 即得。特别地，只有范数误差时，每个 $e<1$ 都可选 $\lambda>(1+e)/(1-e)$。
+
+\chapterpage{证明 \quad / \quad 03}{一张检查表适配所有读法}{box}
+若 $Z=0$，则在 $Y$ 的每个非零位置都有 $|L_0|\ge1$，和假设矛盾。设定理 D 失效，则 $d=w-\PP(Z)>0$。令 $E$ 为 $L_0,Y$ 中 $K$ 较小者。取小量 $\delta>0$，按第 6 页给 $Z,E,G$ 加公共测试线 $P$，零项无需测试。另给二元选择张量 $J=D_S(2)$ 加测试线 $P_0$。主表扩大为
+\[
+ Y_*=Y\otimes P\otimes P_0^{\otimes2},\qquad w_*=w+w(P)+2w(P_0).
+\]
+每个线端算一个新指标。以下把全部指标称为 $r$ 个端口，继续用 $d_i,a_i,x_i$ 记其大小、位数和位置。令 $K=|\supp Y_*|$，$M=\prod_{i=1}^r d_i$。
+
+\subt{同时满足全部补集}
+把每个端口的 $b$ 份字母合成一个，$b$ 是固定的充分大整数。写 $d_i=\prod_p p^{e_{ip}}$。对每个出现的素数 $p$，将端口 $i$ 的相应部分标成有限域 $\F_{p^b}$ 上的 $e_{ip}$ 个字母，取 $p^b\ge\sum_i e_{ip}$。令
+\[
+ h_p=\sum_i e_{ip}-v_p(K).
+\]
+在该域内选 $\sum_i e_{ip}$ 个互异点，对次数小于 $h_p$ 的全部多项式求值。$h_p=0$ 时只取零多项式。各素数的求值表取直积，得到一张检查表 $D'$，共有 $(M/K)^b$ 行。每个信息集的补集恰含 $h_p$ 个该域的字母。多项式插值保证任意这些补集都给出全积双射。此处只对检查表使用有限域。
+
+\subt{方盒与译码}
+在 $o\in[R]^r$ 各放 $t=R^3$ 层，每层一张 $Y_*^{\otimes b}$。令 $\pi(e_i)=x_i$ 线性延拓。在每层，主表 $o$ 的端口 $i$ 接到 $y=o+e_i$ 的检查表 $D'$ 的第 $i$ 个端口，位置为 $\pi(y)/R$。所有到达的 $y$ 各放一张检查表，空缺的端口留在边界。每条内部连接独立施加一个带符号的字母置换，只改变对应关系及系数的正负。
+
+按方向 $v$ 选择使 $v\cdot q_B$ 最大的信息集 $B$，并列按固定次序处理。令 $O=B^c$。主表读 $B$ 输出 $O$，检查表反向操作。边界输入是缺少的 $O$ 端口。主表 $o$ 需要的 $i\in B$ 由 $o+e_i$ 处的检查表提供，后者只读取边界输入或来自
+\[
+ s=o+e_i-e_j,\quad j\in O,\qquad \sum_{k\in B}s_k=1+\sum_{k\in B}o_k
+\]
+的输出。因此按这项坐标和从大到小计算即可。所有主表算完后，其余检查表的输出也已确定。每个边界输入恰有一种内部赋值，最终系数为 $\pm1$。实际位置重合无碍，译码使用抽象坐标。此递推已由 \texttt{Box.lean} 核验。
+
+\chapterpage{证明 \quad / \quad 04}{边界通量与两次截断}{energy}
+记每层检查表的数量为 $C_R$。由 $[R]^r+e_1\subseteq\bigcup_i([R]^r+e_i)\subseteq[R+1]^r$ 得 $C_R=R^r+O(R^{r-1})$。设 $N=btR^{r-1}$，$n=btR^r=RN$。主表共使用 $n$ 份原始张量。每个端口有 $t(C_R-R^r)$ 个边界副本，故边界总位数为 $O(N)$。
+
+\subt{通量的抵消}
+设 $\ell=\log(M/K)=\sum_{j\in O}a_j$，与方向无关。边界输入的投影总和，等于所有检查表的输入投影减去其中的内部连接。在一个固定方向上，它为
+\[
+ \frac{bt}{R}\left[\ell\sum_y v\cdot\pi(y)
+ -\ell\sum_o v\cdot\pi(o)-R^r\sum_{j\in O}a_j\,v\cdot x_j\right].
+\]
+前两项的积分为零。末项把补集改写成全集减去 $B$，全集也积分为零，留下 $Nw_*$。方向选择只依赖有限多个 $q_B$ 之间的比较，划分与 $R$ 无关。
+
+\subt{整个网络的二阶矩}
+把主表全部移除，剩下的带符号置换与检查表定义线性收缩 $\Phi$。各条边的置换均匀独立，每个字母的符号也均匀独立。对主表全部端口上的任意张量 $U,V$，有
+\[
+ \E\langle\Phi U,\Phi V\rangle
+    = \frac{|D'|^{\,t C_R}}{M^n}\langle U,V\rangle .
+\]
+不同内部字串至少有一个符号只出现一次，期望为零。相同字串经过置换后在 $M^n$ 个内部字串上均匀分布。对所有外部字母求和，每张检查表贡献 $|D'|$ 个合法字串。这证明了等式。理想边界范数平方恒为 $|D'|^{t(C_R-R^r)}$，正好是上式系数乘 $K^n$。
+
+\subt{先控制大小，再控制整除性}
+取 $\ell_0>\alpha,u>\beta,\ell_0+u<1$。令 $W=Y-L_0=Z+G$，展开 $(L_0+W)^{\otimes n}$，测试线不动。删去 $L_0$ 超过 $j_0=\lfloor \ell_0 n\rfloor$ 份的项。所删总张量相对理想张量的范数至多
+\[
+ \sum_{j>j_0}\binom nj e^j(1+e)^{n-j}
+ \le \big[2^{-\ell_0}(1+3e)\big]^n .
+\]
+这里用 $2^j\ge 2^{\ell_0 n}$ 放大所删项，再把二项式求和。由二阶矩等式，存在一组置换使收缩后的相对误差也满足此界。理想边界范数只有 $2^{O(N)}$，所以绝对误差为 $2^{-\Omega(n)}$。算术情形中，$L_0=Y-Z-G$，故所删项分母整除 $D_0^{nB_0}$。这里 $n=RN$，恰好能满足第 7 页的精度条件。
+
+\mnote{按渐近尺度检查分母时，$R$ 增大而 $b$ 固定，$t=R^3$。所以 $n=bR^{r+3}$、$N=bR^{r+2}$，$\log(2+nB_0)=O(\log R)=o(N)$。若需同时面对两种误差，可以在二者的指数常数中取较小者再减半，从而满足取整要求。}
+
+\chapterpage{证明 \quad / \quad 05}{校正项与每个中心的成本}{counts}
+若选 $E=Y$，在保留项中把 $L_0$ 写成 $Y-W$ 再合并。指定 $j\le j_0$ 个位置放 $Y$，其余放 $W$，这一项的系数为
+\[
+ \sum_{h=0}^{j_0-j}(-1)^h\binom{n-j}{h}
+      =(-1)^{j_0-j}\binom{n-j-1}{j_0-j}.
+\]
+若选 $E=L_0$，直接保留初次展开。两种写法都只使用整数系数。现在把 $W$ 展开成 $Z+G$。删去 $G$ 超过 $un$ 份的项。含 $z$ 份 $G$ 的项逐项属于 $D_0^{(B_0+Q)z-B_0 n}\Z$，所以这次删掉的总量被 $D_0^{\Omega(n)}$ 整除。置换和检查表都是整数映射。无格点条件时 $G=0$，无需第二次删除。
+
+\subt{先在每个中心相加}
+对每个中心 $o$，固定 $bt$ 份里三种项 $Z,E,G$ 的数量，占比记为 $p(o)$。相同数量对应的排序至多 $J_o=2^{bt\HH(p(o))}$ 种。系数只依赖总数。因而固定所有中心的数量后，可以先在各中心独立相加，再做整个网络的收缩。每个中心的测试线相同，带符号置换在局部相加后施加。
+
+在任意不增加距离的映像中，若实际有 $m_o$ 种排序，用共享标签 $D_S(m_o)$ 选择。令 $z_o=(\log m_o)/(bt)\le\HH(p(o))<2$。选择成本与 $2bt$ 份 $P_0$ 的成本之和除以 $bt$ 至多为
+\[
+ z_o[H(J)+H(P_0)]+(2-z_o)H(P_0)
+ \le 2w(P_0)+\HH(p(o))(\Delta(S)+\delta).
+\]
+同一数量下所有乘积项只是交换局部副本，可以从同一乘积按标签控制交换。公共测试线 $P$ 另付每份至多 $\delta$ 的误差。把各中心加起来，使用熵的凹性，再按物理位置除以 $R$，得到每种数量配置的统一上界
+\[
+ N\left[w_*-p_Zd+p_EK_E+p_GK_G+\Delta(S)\HH(p)+3\delta\right],
+\]
+其中 $p$ 是全部 $n$ 份的占比，$p_E\le\ell_0$、$p_G\le u$。
+
+\subt{严格差距}
+把 $p_EK_E+p_GK_G+\Delta(S)\HH(p)$ 除以 $p_Z=1-p_E-p_G$，所得比值随两个校正占比各自不减。例如 $\partial_{p_E}(\HH(p)/p_Z)$ 乘 $p_Z^2$ 后等于 $-(1-p_G)\log p_E-p_G\log p_G\ge0$。端点取连续极限。因此先取 $\ell_0,u$ 充分接近 $\alpha,\beta$，再取 $\delta$ 充分小，定理 D 的严格违反将使每种配置的上界都低于 $N(w_*-\eta)$，其中 $\eta>0$ 固定。以上参数在 $R$ 增大前选定。
+
+\subt{移到固定终端}
+所有边界位置都在固定有界区域。把它们移到足够细的固定有限网格。总位数为 $O(N)$，故传递成本和通量变化各自可限制在 $\eta N/4$ 以内。移动保持字母和误差，方向划分沿用移动前的选择。网格上一棵固定生成树可以共享选择标签。所有数量配置至多 $(bt+1)^{3R^r}$ 种，故最后一次相加的额外成本为 $O(R^r\log(bt+1))=o(N)$。结果的统一上界比边界通量低了常数乘 $N$，违反第 6 页的边界通量引理。定理 D 得证。\hfill$\square$
+
+\chapterpage{证明 \quad / \quad 06}{由小误差推到任意相似度}{correlation}
+
+\lead{定理 E}对所有满足 $\PP(Y)=w$ 的定理 D 目标和同格式的非零 $X$，固定标量域和欧氏维数后，存在\textbf{同一个}谱系统概率测度 $\mu$，使
+\[
+ \avg(X)+\Delta(S)\log\frac{1}{F(X,Y)}\ge w,\qquad
+ \avg(X)=\int H(X)\,d\mu(H).
+\]
+$\avg$ 对张量积可加。系数 $\Delta(S)$ 不能统一减小，取共享 $q$ 值标签，仅保留其中 $r$ 个值即取等号。$F=0$ 时约定对数项为正无穷。
+
+设 $F=F(X,Y)>0$。固定 $0<e_0<1/3$ 和正整数 $b$。将 $X^{\otimes b}$ 乘以非零标量得到 $U$，使其在 $V=Y^{\otimes b}$ 上的正交投影恰为 $V$。令 $K=\lceil e_0^{-2}F^{-b}\rceil$，构造
+\[
+ Z_b=\frac1K\sum_{j=1}^K V^{\otimes(j-1)}\otimes U\otimes V^{\otimes(K-j)}.
+\]
+$U-V$ 与 $V$ 正交，故不同位置产生的误差两两正交。于是
+\[
+ \frac{\|Z_b-V^{\otimes K}\|_F^2}{\|V^{\otimes K}\|_F^2}
+   =\frac{F^{-b}-1}{K}\le e_0^2,\qquad
+ H(Z_b)\le (K-1)bw+bH(X)+\Delta(S)\log K.
+\]
+目标 $V^{\otimes K}$ 的信息集宽度与 $\PP$ 都是 $bKw$。定理 D 可用目标本身作校正项，故 $\PP(Z_b)\ge bKw-O(1)$，常数与 $b,K$ 无关。两式比较，除以 $b$ 取极限，即得以 $\PP(X)$ 代替 $\avg(X)$ 的结论。
+
+\subt{同一测度同时适用}
+对有限多个测试，按固定正整数重数 $m_i$ 取上述近似的乘积。选 $e_0$ 使 $(1+e_0)^{\sum m_i}-1<1/3$，则乘积相对误差也小于 $1/3$。乘积目标的宽度可加，$\PP$ 由定理 D 与次可加性夹在同一个值。再用定理 D，除以 $b$ 后得到
+$\sup_H\sum_i m_i[H(X_i)-w_i+\Delta(S_i)\log(1/F_i)]\ge0$。
+按连续性可取任意非负实权。若这些有限维值向量的凸包与非负正交象限不交，紧凸集的严格分离定理将给出一个非负权重向量，使前述上确界严格小于零，矛盾。故每个有限测试族都有一个有限支撑的概率测度适用。最后像 \AT~推论 8.4 一样，在逐点拓扑下用紧性。非零张量的取值由汇聚上界控制，谱规则是闭条件，谱系统空间紧。概率测度空间在弱星拓扑下紧，而每个测试的积分不等式给出一个闭集。由有限交性质，存在一个测度同时适用于全部测试。\hfill$\square$
+
+\subt{同时有两类误差时的切分限制}
+对第 12 页所用的任意带符号满表，所有同格式张量都可在原点汇聚，故 $K_Y=K_G=0$。设 $Z$ 有第 2 页的分解。使用定理 D 和第 12 页的成本上界，得到
+\[
+ \sum_{\epsilon:r_\epsilon>0}2^{-\pos{R_\epsilon-\log r_\epsilon}^{\,2}/(L\Delta)}
+ \ge 2^{-\HH(\theta,\alpha,\beta)/\theta}.
+\]
+只要 $\theta$ 有严格正的固定下界，右侧就不会趋于零。这解释了为何完整的算术误差模型也能保留相同的指数门槛。这里的 $\alpha,\beta$ 使用定理 D 的定义。
+
+\chapterpage{证明 \quad / \quad 07}{加一位来源标记，完成定理 A}{complete}
+\subt{满表的定价}
+把第 $i$ 对放在 $\pm u_i$。对任一带符号满表，所有横向选法都是信息集，信息集宽度为 $\int\sum_i a_i|u_i\cdot v|\,d\sigma(v)=2L$。把所有指标汇聚在原点也只需 $2L$，故定理 D 给出 $\PP(Y)=2L$，可以应用定理 E。
+
+\subt{无冲突表的补全}
+任给无冲突表 $C$。每个字母添加一个标记，记住它来自同一对中的哪一端。对每条记录独立交换每一对的两端，连同标记一起移动，收集所有 $2^k$ 种结果。
+
+无论读取哪组横向位置，读到的标记都告诉我们原来的选法。再根据无冲突性恢复原行，因此投影为单射。对所有读法，可能读到的带标记字串集合相同。每个缺少的字串补一行，把同一对的两端都填成相同的带标记字母。所得表为满表，并包含按原始来源标记的 $C$。见 \texttt{Completion.lean}。
+
+对 $X^{\otimes n}$ 里实现 $M(X^{\otimes n})$ 的记录这样补全。先合并同一端的 $n$ 份字母，才增加一个标记。将 $X^{\otimes n}$ 按原始标记嵌入，其他位置补零。局部嵌入有左逆，故谱值不变。选满表各项的正负号，使内积绝对值至少为 $c M(X^{\otimes n})$。实数情形取 $c=1$。复数情形把所有系数投影到同一方向，按投影正负选符号。平均绝对投影为模长的 $2/\pi$ 倍，故可取 $c=2/\pi$。
+
+新满表大小为 $2^kD^n$，宽度为 $2(nL+k)$，位置集合不变。定理 E 给出
+\[
+ n\avg(X)+\Delta\log\frac{2^kD^n\|X\|_F^{2n}}{c^2 M(X^{\otimes n})^2}
+       \ge 2(nL+k).
+\]
+除以 $n$，令 $n\to\infty$，得到 $\avg(X)\ge 2L+\Delta\log\match(X)$。
+
+\subt{移动两个中心}
+对非零 $A_\epsilon$，设 $h=\log r_\epsilon$。将矩阵的秩分解左右因子放在 $\pm t e$，其中 $e$ 沿 $\sum_i\epsilon_i a_i u_i$ 的方向，向量为零时任取单位方向。连接两个中心的指标有 $r_\epsilon$ 种取值。依 \SR~第 3 节的构造，对所有 $H$ 和 $t\ge0$ 有
+\[
+ H(A_\epsilon)\le 2\sum_i a_i\|\epsilon_i u_i-te\|+2th
+   \le 2L-2t(R_\epsilon-h)+Lt^2 .
+\]
+第二步用 $\sqrt{1+x}\le1+x/2$。取 $t=(R_\epsilon-h)_+/L$，再对各切分使用第 6 页的和式上界。它对每个 $H$ 给出相同的数值上限，故也约束 $\avg(X)$。与匹配率下界比较即得定理 A。\hfill$\square$
+
+正方形情形取正交 $u_1,u_2$，保留第一步的根号。除以 $\log d$ 的成本至多 $4\sqrt{1-\sqrt2t+t^2}+2\rho t$。取 $t=(1-\rho/\sqrt{4-\rho^2})/\sqrt2$，$\Delta=2\sqrt2$，代入即得第 3 页的指数。
+
+\chapterpage{证明 \quad / \quad 08}{怎样用一份数据计算长期匹配率}{types}
+记 $\Omega=\supp X$。若 $p$ 是 $\Omega$ 上的概率分布，$p_\epsilon$ 表示按横向选法 $\epsilon$ 读取后的分布。这里的最小值取遍所有 $2^k$ 种选法，包含相反的两个方向。令 $\pi(z)=|X_z|^2/\|X\|_F^2$。
+
+\note{\lead{命题 F}第 2 页的极限存在，而且
+\[
+ \log M_\infty(X)=
+  \max_p\left\{\sum_z p(z)\log|X_z|+\min_\epsilon \HH(p_\epsilon)\right\}.
+\]
+写 $D_{\rm KL}(p\|\pi)=\sum_zp(z)\log(p(z)/\pi(z))$ 表示相对熵，衡量分布之间的差异。等价地，
+\[
+\log(1/\match(X))=\min_p[L+\HH(p)+D_{\rm KL}(p\|\pi)-2\min_\epsilon\HH(p_\epsilon)].
+\]}
+
+\subt{按出现次数分组}
+将 $\Omega^n$ 按每种原始记录的出现次数分组。频率为 $p$ 的一组记为 $T_p$。组数不超过 $(n+1)^{|\Omega|}$，且每个成员权重都是 $2^{n\sum_zp(z)\log|X_z|}$。选法 $\epsilon$ 将 $T_p$ 映到 $T_{p_\epsilon}$ 的全部。任意两个像可通过置换 $n$ 个位置相互转化，纤维大小恒为 $|T_p|/|T_{p_\epsilon}|$。
+
+在 $T_p$ 中可选的无冲突记录至多 $\min_\epsilon |T_{p_\epsilon}|$ 条。反过来，每次任取剩余的一条，删除所有与它在某个选法上相同的记录，连同该条本身。每次最多删除 $\sum_\epsilon |T_p|/|T_{p_\epsilon}|$ 条，因此至少选出
+$2^{-k}\min_\epsilon|T_{p_\epsilon}|$ 条。
+
+多项式系数给出 $\log|T_q|=n\HH(q)+O(\log(n+1))$，常数只依赖固定字母表。上界对各组求和，下界选一组。组数与贪心损失对单位指数的影响都趋于零。有理频率可随 $n$ 逼近任意分布，由连续性得第一式，代入 $\pi$ 即得第二式。\hfill$\square$
+
+\subt{四个非零元素的例子}
+只有一对位置，各有三个字母。矩阵及前七次取幂的最大匹配数如下。
+\[
+ X=\begin{pmatrix}0&1&1\\1&0&0\\1&0&0\end{pmatrix},
+ \qquad M(X^{\otimes n})=\sum_{j=0}^{n}\binom nj 2^{\min(j,n-j)}
+ =2,6,14,42,102,306,758,\ldots
+\]
+每份数据分成两个不相交的矩形块，大小为 $1\times2$ 和 $2\times1$。取幂后，选定哪 $j$ 份来自第一块，就得到一个 $2^{n-j}\times2^j$ 的全一矩形。各矩形的行、列均不重合，所以最大匹配数相加。上式取中间一项作下界，以 $2^{n/2}\sum_j\binom nj$ 作上界，得到 $M_\infty=2\sqrt2$。
+
+单份只给出 $M(X)^2/\|X\|_F^2=1$。长期匹配率给出 $M_\infty^2/\|X\|_F^2=2$。由定理 A 在一对位置上的证明，$\rk X\ge M_\infty^2/\|X\|_F^2$，恰好达到此矩阵的实际秩。
+
+\chapterpage{推论 \quad / \quad 01}{有限阿贝尔群上的编码}{abelian}
+设每栏的字母组成有限阿贝尔群 $A_i$，$C$ 是 $\prod_i A_i$ 的子群或其陪集。令 $Y$ 为 $C$ 的指示张量。对栏集合 $J$，记 $\pi_J$ 为投影，定义
+\[
+ f(J)=\log|\pi_J C|,\qquad
+ r(J)=\frac{|\pi_J C|\,|\pi_{J^c}C|}{|C|}.
+\]
+沿 $J\mid J^c$ 展开后，非零行的支持是同一子群的陪集，所以相同或不交。不同非零行的数量就是 $r(J)$，也就是矩阵秩。记
+\[
+ W(C)=\frac12\int_{\mathbb S^{m-1}}\int_{\R}
+       \log r(\{i:v\cdot x_i>t\})\,dt\,d\sigma(v).
+\]
+由 \AT~定理 18.1，每个普通谱系统都满足 $H(Y)=W(C)$。下面把这个已知的精确值与定理 D 的信息集宽度联系起来。
+
+\subt{当一次读出整栏只能得到部分信息}
+为每个 $A_i$ 取一列逐级缩小的子群，直到零群，且每级商群的阶为素数。在每一级，把当前陪集细分成下一级的陪集，分别用对应数量的字母标记。这样一栏就拆成同一位置上的若干个素数字母。该操作是局部双射，保持范数和整数格点。
+
+固定方向 $v$，按 $v\cdot x_i$ 从高到低读整栏，栏内按子群列顺序。每个可行前缀的剩余记录是某个固定子群的陪集，因为前缀条件只规定各坐标所属的陪集。读下一位时，可能值对应于该子群在素数阶商群里的像。像只能为平凡群或整个商群，与前缀的具体取值无关。于是每一位或者已由前缀决定，或者允许全部字母。
+
+把允许全部字母的位收集为 $B$。依次译码表明它是信息集。对前 $j$ 栏的集合 $J_j$，这些位的总位数恰为 $f(J_j)$。任一其他信息集在该前缀内的位数至多为 $f(J_j)$。由于所有信息集总位数相等，分部求和表明此贪心选择达到方向最大值。
+
+\subt{正反两个方向配对}
+记排序后的投影为 $s_1\ge\cdots\ge s_h$，$J_j$ 为前 $j$ 栏。方向最大值为 $s_h f([h])+\sum_{j<h}(s_j-s_{j+1})f(J_j)$。加上反方向的最大值，恰为
+\[
+ \sum_{j<h}(s_j-s_{j+1})[f(J_j)+f(J_j^c)-f([h])]
+  =\int_{\R}\log r(\{i:v\cdot x_i>t\})\,dt .
+\]
+因此 $w=W(C)=\PP(Y)$。定理 D 的算术估计可以取 $K_Y=0$。定理 E 给出
+$\avg(X)+\Delta(S)\log(1/F(X,Y))\ge W(C)$，同时适用于所有这类码和陪集。这里既允许混合素数，也允许单栏字母数为合数。
+
+\chapterpage{推论 \quad / \quad 02}{从群码转到量子稳定子态}{stabilizer}
+本页取复数域。用 $A=\prod_i A_i$ 表示全体字母，$\widehat A$ 是从 $A$ 到单位圆的群同态组成的群。对 $\ell=(a,\chi)\in A\times\widehat A$，定义按栏分解的酉算子
+\[
+ W_\ell|z\rangle=\chi(z)|z+a\rangle .
+\]
+这里 $|z\rangle$ 表示由字母 $z$ 编号的标准基向量。设单位向量 $T$ 满足 $W_\ell T=\lambda_\ell T$ 对子群 $C\le A\times\widehat A$ 的所有 $\ell$ 成立，其中 $|C|=|A|$。这是本文使用的纯稳定子态条件。每一方持有自己的一对标签。令 $Y_C$ 为单位长度的子群指示张量。
+
+\note{\lead{推论 G}可选择定理 E 中的同一个复数域平均谱值，使它还满足
+\[
+ \avg(X)+\Delta(S)\log\frac1{F(X,T)}\ge\tfrac12 W(C)
+\]
+对所有上述 $T$ 与同格式的非零 $X$ 同时成立。}
+
+\subt{借用并归还一份目标}
+这里用到 Diao \DI~的催化恒等式。为明确相位约定，直接验证所需部分。把 $T\otimes\overline T$ 看成矩阵 $TT^*$。在各方局部的 Weyl 正交基下，全局基向量为 $W_\ell/\sqrt{|A|}$。对应系数为
+\[
+ \tr(W_\ell^* TT^*)/\sqrt{|A|}
+     =\overline{\lambda_\ell}/\sqrt{|A|}\qquad(\ell\in C).
+\]
+这些系数的模平方和已经是 $1$，其余系数全为零。再按读到的标签，对一份额外的 $T$ 局部施加相应的 $W_\ell$，相位完全抵消。因此局部酉变换实现
+\[
+ T\otimes\overline T\otimes T\longmapsto Y_C\otimes T .
+\]
+最后一份 $T$ 保持原状，可继续使用。此等式也给出 $H(T)+H(\overline T)=W(C)$。
+
+\subt{对近似输入施加同一个变换}
+将 $(X\otimes\overline X)^{\otimes n}\otimes T$ 按同样的顺序变换，记输出为 $B$。它与 $Y_C^{\otimes n}\otimes T$ 的相似度为 $F(X,T)^{2n}$。沿最后一份的乘积基切片 $B_z$，由柯西不等式，
+\[
+ |\langle B,Y_C^{\otimes n}\otimes T\rangle|^2
+ \le\sum_z|\langle B_z,Y_C^{\otimes n}\rangle|^2
+ \le\|B\|_F^2\max_{z:B_z\ne0} F(B_z,Y_C^{\otimes n}).
+\]
+故某个非零切片至少保留上述相似度。它的谱值至多 $n[H(X)+H(\overline X)]+H(T)$。对该切片应用第 14 页的结论。定理 E 的目标为实数，故测度与在 $H\mapsto[T\mapsto H(\overline T)]$ 下的推前测度可以平均，保持定理 E 且使 $\avg(X)=\avg(\overline X)$。最后除以 $2n$ 取极限即得推论。\hfill$\square$
+
+\chapterpage{精确衰减速度 \quad / \quad 01}{预算不足时，最多能保留多少？}{exponent}
+现在回到四栏复制表。定理 B 划定了相似度趋于零的区域。以下进一步确定它趋于零的\textbf{最优指数}。这一部分的上界只需复制表的相似度定理，可直接使用 \AT~定理 8.3 和第 12 页的两个中心估计，因而可以独立于本文对一般信息集的推广来审查。
+
+\subt{给定实际的项数上限}
+设 $p_n,q_n$ 的对数分别为 $na+o(n),nb+o(n)$，$a,b\ge0$。对两种切分指定整数预算 $r_n,s_n\ge0$，且 $r_n+s_n\ge1$。假设
+\[
+ n^{-1}\log\max(1,r_n)\to\alpha,\qquad n^{-1}\log\max(1,s_n)\to\beta .
+\]
+令 $F_n^*$ 为所有满足这两个预算的非零数组，与 $I_{p_n,q_n}$ 的相似度的上确界。使用上确界可以避免对最优分解是否存在的额外假设。定义
+\[
+ C=\max\left\{u+v:
+ \begin{array}{l}
+ 0\le u\le a,\quad 0\le v\le b,\\
+ u+v\le\max(\alpha,\beta)\quad\text{或}\quad
+ 2(u^2+v^2)\le\alpha^2+\beta^2
+ \end{array}\right\}.
+\]
+
+\note{\lead{定理 H}对实数和复数两种标量域，都有
+\[
+ \boxed{\displaystyle\lim_{n\to\infty}-\frac1n\log F_n^*=a+b-C.}
+\]
+等价地，按指数衡量，最好的近似和在原表中选一个可以精确处理的最大矩形、其余位置填零一样好。}
+
+\subt{一个可以直接使用的公式}
+令 $A=a+b$，$m=\min(a,b)$，$T=\sqrt{\alpha^2+\beta^2}$，$B=\max(\alpha,\beta)$。固定 $u+v$ 时，使 $u,v$ 尽量接近就能最小化 $u^2+v^2$。因此
+\[
+ C=\begin{cases}
+ T,& T\le 2m,\\
+ \min\{A,\max\{B,\,m+\sqrt{T^2/2-m^2}\}\},&T>2m .
+ \end{cases}
+\]
+当 $p=q=d$，预算为 $d^{\alpha+o(1)},d^{\beta+o(1)}$ 时，
+\[
+ F^*=d^{-(2-\sqrt{\alpha^2+\beta^2})_++o(1)} .
+\]
+例如两类各准许 $d$ 项时，准确的下降指数是 $2-\sqrt2\simeq0.585786$。第 3 页的 $0.04819$ 是适用于更多目标和有限尺寸的保证。
+
+\mnote{当 $C=A$ 时，定理 H 只断言相似度的指数损失为零。要在临界线上精确还原，定理 B 允许项数多出次指数因子。定理 H 对具体项数上限直接成立。}
+
+\chapterpage{精确衰减速度 \quad / \quad 02}{压缩引理如何控制两种局部误差}{compress}
+把四栏数组写成矩阵 $X$，行标为 $(x_+,y_+)$，列标为 $(x_-,y_-)$。复制表就是 $pq$ 阶单位矩阵。于是 $F(X,I)=|\tr X|^2/(pq\|X\|_F^2)$。
+
+\note{\lead{引理 I}若 $X$ 的两种分解秩至多为 $r,s$，记
+$J=(1+\lfloor\log p\rfloor)(1+\lfloor\log q\rfloor)$。
+存在 $1\le h\le p,\ 1\le k\le q$，以及尺寸为 $h,k$ 的非零复数张量 $Z$。其两种分解秩至多为 $2r,2s$，并且
+\[
+ hk\ge\frac{pq\,F(X,I)}{2J^2},\qquad
+ F(Z,I_{h,k})\ge\frac{1}{2+2J^2}.
+\]
+这里及下文说的两种秩分别约束两个加数。}
+
+\subt{在最佳局部基底处取二阶导数}
+允许把实数输入看成复数。归一化 $\|X\|_F=1$。令
+\[
+ K=\max_{U,V\ \text{酉矩阵}}|\tr((U\otimes V)X)|\ge|\tr X| .
+\]
+取达到最大值的 $U,V$，吸收一个相位后令 $W=(U\otimes V)X$，$\tr W=K$。取 $W_0=(W+W^*)/2$。其 $\|W_0\|_F$至多为 $1$，迹为 $K$。取伴随同时交换两对的正负端并共轭，两个切分都只是共轭转置。因此两个加数的秩至多分别翻倍。对任意酉矩阵 $U',V'$，$|\tr((U'\otimes V')W_0)|\le K$，对 $W$ 直接由最大性可知，对 $W^*$ 则取共轭并把两酉矩阵换成其伴随。
+
+写 $\rho=\tr_2 W_0,\ \sigma=\tr_1 W_0$。偏迹 $\tr_2$ 表示让第二对的两个字母相等并求和，$\tr_1$ 同理。任取自伴矩阵 $A,B$，函数
+$\operatorname{Re}\tr((e^{itA}\otimes e^{itB})W_0)$
+在 $t=0$ 达到最大值。二阶导数非正给出
+\[
+ \tr(\rho A^2)+2\tr((A\otimes B)W_0)+\tr(\sigma B^2)\ge0 .
+\]
+分别令 $A$ 或 $B$ 为零可知 $\rho,\sigma$ 半正定，二者的迹均为 $K$。再把 $A$ 乘任意实数，取二次式判别式，得到
+\[
+ |\tr((A\otimes B)W_0)|^2\le \tr(\rho A^2)\tr(\sigma B^2). \tag{1}
+\]
+该估计和非交换 Grothendieck 不等式中的状态控制有关，见 \hyperlink{refgt}{[5]}。这里仅需以上自伴情形，证明已完整给出。
+
+\subt{按特征值的序号分组}
+将 $\rho,\sigma$ 的特征值各自降序排列，从序号 $1$ 开始，按 $[2^j,2^{j+1}-1]$ 分组，最后一组截于相应维数。两边共有至多 $J$ 种组对。各组对压缩矩阵的迹之和为 $K$，故存在一对谱投影 $P,Q$，对应块的迹至少为 $K/J$。
+
+\chapterpage{精确衰减速度 \quad / \quad 03}{五种随机取值足以压缩矩阵}{moments}
+记 $m=\rk P,\ l=\rk Q$。将 $(P\otimes Q)W_0(P\otimes Q)$ 限制到对应子空间，写成 $Y$，令 $\tau=\tr Y\ge K/J$。有 $\|Y\|_F\le1$，$\tau^2\le ml$。每组首个序号至少是这一组的长度，故 $P\rho P\le(K/m)P$，$Q\sigma Q\le(K/l)Q$。
+
+在式 (1) 中取 $B=Q$，并令 $A=PAP$ 遍历范数为 $1$ 的自伴矩阵。偏迹也是自伴矩阵，取与之同方向的 $A$ 即可达到对偶范数。交换两边同理，因此
+\[
+ \|\tr_2Y\|_F^2\le K^2/m,\qquad \|\tr_1Y\|_F^2\le K^2/l .\tag{2}
+\]
+若 $\tau^2<1$，取 $h=k=1$ 和非零标量即可，至少有一类预算为正。否则令 $h=\min(m,\lfloor\tau^2\rfloor)$，$k=\lfloor\tau^2/h\rfloor$。于是 $k\le l$ 且 $\tau^2/2\le hk\le\tau^2$。
+
+\subt{随机压缩}
+取独立的 $h\times m$ 矩阵 $E$ 与 $k\times l$ 矩阵 $G$。每个元素独立取值，零的概率为 $1/2$，四个数 $\pm1\pm i$ 各占 $1/8$。单个元素 $z$ 满足
+$\E z=\E z^2=0,\ \E|z|^2=1,\ \E|z|^4=2$。
+设置 $Z=(E\otimes G)Y(E\otimes G)^*$。它只使用局部映射，因此保留两个秩上界。
+
+若 $B$ 为固定的 $m$ 阶矩阵，则 $\E\tr(EBE^*)=h\tr B$，并有
+\[
+ \E\|EBE^*\|_F^2=h^2\|B\|_F^2+h|\tr B|^2 .
+\]
+实际上，由不同行生成的非对角元素，其模平方期望为 $\|B\|_F^2$。对角元素多出 $|\tr B|^2$，因为同一行内
+$\E[z_i\overline z_j\overline z_s z_t]=\mathbf1_{i=j}\mathbf1_{s=t}+\mathbf1_{i=s}\mathbf1_{j=t}$。
+对余下指标逐项使用该公式并求和，先后压缩两对位置，得到
+\[
+ \begin{aligned}
+ \E\tr Z&=hk\tau,\\
+ \E\|Z\|_F^2
+ &=h^2k^2\|Y\|_F^2+hk^2\|\tr_1Y\|_F^2+h^2k\|\tr_2Y\|_F^2+hk\tau^2\\
+ &\le hk(2\tau^2+2K^2).
+ \end{aligned}
+\]
+最后一步用了式 (2) 及 $h\le m,k\le l$。因为 $\E|\tr Z|^2\ge h^2k^2\tau^2$，存在非零样本使 $F(Z,I_{h,k})\ge\tau^2/(2\tau^2+2K^2)\ge1/(2+2J^2)$。又 $hk\ge\tau^2/2\ge|\tr X|^2/(2J^2)$，引理 I 得证。\hfill$\square$
+
+\subt{不取极限的推论}
+以 $C(a,b;x,y)$ 表示第 16 页的闭式。对给定的原始尺寸和秩预算，定义
+\[
+ a=\log p,\quad b=\log q,\quad x=\log\max(1,2r),\quad y=\log\max(1,2s).
+\]
+令 $t=\sqrt{2\sqrt2(a+b)\log(4+4J^2)}$，则
+\[
+ pq\,F(X,I)\le 2J^2\,2^{C(a,b;x+t,y+t)} .
+\]
+否则 $\log h+\log k$ 大于右侧 $C$。按第 3 页的夹角选择，两个方向长度会同时超过 $x+t,y+t$。用 $\Delta\le 2\sqrt2$ 和定理 A 得 $F(Z,I_{h,k})<1/(2+2J^2)$，矛盾。一边长度为零时取正交方向即可。
+
+\chapterpage{精确衰减速度 \quad / \quad 04}{为什么选一个矩形就能达到最优指数}{attain}
+\subt{每个好近似都能压缩成一个大矩形}
+取满足预算的 $X_n$，使 $F(X_n,I)\ge F_n^*/2$。沿着 $n^{-1}\log(p_nq_nF_n^*)$ 达到上极限的子列，应用引理 I，并再取子列使 $n^{-1}\log h_n\to u$、$n^{-1}\log k_n\to v$。因为 $J=O(n^2)$，
+\[
+ \limsup_{n\to\infty}\frac{\log(p_nq_nF_n^*)}{n}\le u+v .
+\]
+压缩后两种预算只多一个常数因子，相似度至少为 $1/(2+2J^2)$。若 $(u,v)$ 不满足第 16 页的可行条件，定理 B 的下界使相似度按指数下降，矛盾。若恰有一边指数为零，直接用定理 A 取正交方向，此时两种 $R_\epsilon/n$ 都趋于 $u+v$，同理排除。两边都为零时条件自动成立。因此 $u+v\le C$。
+
+\subt{反向构造}
+若最大值 $C$ 由单切条件达到，任选 $\min(p_nq_n,r_n+s_n)$ 条正确记录。每条记录的指示张量在任一切分下秩都是 $1$，按预算分配即可。相似度正好为保留的记录比例。这也处理了某一预算指数为零的情况，因为此时 $\sqrt{\alpha^2+\beta^2}=\max(\alpha,\beta)$。
+
+否则存在 $u,v>0$ 使 $u+v=C$ 且 $2(u^2+v^2)\le\alpha^2+\beta^2$，两个预算指数均正。固定 $0<\eta<1$，选大小为 $\lfloor2^{n(1-\eta)u}\rfloor$ 与 $\lfloor2^{n(1-\eta)v}\rfloor$ 的两个字母子集。用定理 B 在子矩形上精确分解，所需预算指数至多为 $(1-\eta)\alpha,(1-\eta)\beta$，故充分大时满足实际的 $r_n,s_n$。其余位置填零，相似度就是矩形面积占比。因此
+\[
+ \liminf_{n\to\infty}\frac{\log(p_nq_nF_n^*)}{n}\ge(1-\eta)C .
+\]
+令 $\eta\downarrow0$，结合上界即得定理 H。\hfill$\square$
+
+\subt{推广到由少量置换控制的表}
+第 5 页的置换表也具有完全相同的最优指数，条件是置换种数 $L_n=2^{o(n)}$。以 $Y_j$ 表示一组具有相同置换的记录。对 $X$ 限制第二对的字母到此组，再逆转第一对的那次置换，得到 $X_j$，保留原尺寸并在组外填零。于是
+\[
+ |\langle X,Y_j\rangle|=|\langle X_j,I\rangle|
+ \le\sqrt{p_n q_n F_n^*}\,\|X_j\|_F .
+\]
+各组的局部投影互相正交，$\sum_j\|X_j\|_F^2\le\|X\|_F^2$，故总相似度至多为 $L_nF_n^*$。反过来，最大的一组至少含 $q_n/L_n$ 个第二对字母，两个维数的指数都不变。在该组上用复制表的构造，相似度至多损失因子 $L_n$。
+
+\chapterpage{非均匀权重 \quad / \quad 01}{给不同的正确记录不同分数}{weights}
+把目标从两个单位矩阵的乘积推广到 $T=A\otimes B$，其中 $A,B$ 分别是 $p,q$ 阶非零矩阵，每个矩阵各占一对位置。将二者的 平方和范数都归一化为 $1$。局部酉变换同时作用于目标和近似，保持相似度与两种切分的秩。因此用奇异值分解后，只需研究两个非负对角矩阵。记它们的奇异值平方按降序为
+\[
+ \lambda_1\ge\cdots\ge\lambda_p\ge0,\qquad
+ \mu_1\ge\cdots\ge\mu_q\ge0 .
+\]
+两个列表的元素各自加起来为 $1$。这相当于把记录 $(i,j,i,j)$ 的分数设为 $\sqrt{\lambda_i\mu_j}$。
+
+\subt{一次性的有限尺寸估计}
+固定两种项数上限 $r,s$，$r+s>0$。以 $F^*(T)$ 记相应最佳相似度的上确界。写 $R(i,j)=ij\,F^*(I_{i,j})$，即范数为 $1$ 的可行数组的迹模平方的上确界。补零说明 $R$ 随任一尺寸增加而不减。
+
+\note{\lead{命题 J}记 $J=(1+\lfloor\log p\rfloor)(1+\lfloor\log q\rfloor)$，则
+\[
+ B_*=\max_{i,j}\lambda_i\mu_j R(i,j)
+ \quad\Longrightarrow\quad B_*\le F^*(T)\le J B_* .
+\]
+当尺寸按指数增长时，这个损失对指数没有影响。}
+
+\lead{下界}取 $\lambda_i\mu_j>0$，把 $i,j$ 尺寸的可行数组嵌入左上角。给第一对的一端逐坐标乘 $\sqrt{\lambda_i/\lambda_x}$，$x\le i$。第二对同理乘 $\sqrt{\mu_j/\mu_y}$，$y\le j$。范数只会减小或不变，内积恰为原迹的 $\sqrt{\lambda_i\mu_j}$ 倍。对所有数组和 $i,j$ 取上确界即可。
+
+\lead{上界}两边都按第 17 页的序号分组，分别记组首为 $i,j$。取该组所有行列构成的主块 $X_{ij}$。其中每个降序非负对角矩阵都能写成前缀单位矩阵的非负线性组合，系数是相邻值的差，末尾补零。系数总和是首元素，即 $\sqrt{\lambda_i}$ 或 $\sqrt{\mu_j}$。
+
+组长至多为组首序号。取前缀是局部投影，故任一前缀的迹模至多为 $\sqrt{R(i,j)}\,\|X_{ij}\|_F$。由三角不等式，该组对的内积贡献至多为 $\sqrt{B_*}\,\|X_{ij}\|_F$。不同组对使用不相交的坐标，所以
+\[
+ |\langle X,T\rangle|^2\le J B_*\sum_{i,j}\|X_{ij}\|_F^2
+     \le J B_*\|X\|_F^2 .
+\]
+这就证明了有限尺寸估计。\hfill$\square$
+
+\subt{例子}
+若两个矩阵都是归一化的单位矩阵，首元素平方分别为 $1/p$ 和 $1/q$。此时 $B_*=R(p,q)/(pq)$，下界已经取等号。若各矩阵只有一个非零奇异值，只需一项即可精确给出全表。一般情况下，最佳前缀同时取决于权重下降的速度和两种切分的预算。
+
+\chapterpage{非均匀权重 \quad / \quad 02}{重复数据的临界值由信息熵决定}{entropy}
+固定上一页的 $A,B$，独立重复 $n$ 份，把同一栏合并，目标为 $T_n=A^{\otimes n}\otimes B^{\otimes n}$。令 $\alpha,\beta$ 为第 16 页定义的实际预算指数。用 $C(u,v;\alpha,\beta)$ 表示定理 H 中把 $a,b$ 换成 $u,v$ 后得到的最大值。零指数允许出现，第 19 页的证明同样适用。
+
+\note{\lead{定理 K}令 $P,Q$ 遍历 $\lambda,\mu$ 的正支持上的概率分布，$u=\HH(P),v=\HH(Q)$。则
+\[
+ \lim_{n\to\infty}-\frac{\log F^*(T_n)}n=
+ \min_{P,Q}\big[D_{\rm KL}(P\|\lambda)+D_{\rm KL}(Q\|\mu)
+                  +u+v-C(u,v;\alpha,\beta)\big].
+\]
+特别地，令 $a=\HH(\lambda),b=\HH(\mu)$，相似度以严格正指数下降的充要条件为
+$\max(\alpha,\beta)< a+b$ 且 $\alpha^2+\beta^2<2(a^2+b^2)$。}
+
+\subt{证明}
+按第 13 页的频率分组。对频率 $P$，相应字串数为 $m_P=2^{n\HH(P)+O(\log(n+1))}$，在独立分布 $\lambda$ 下该组概率为 $w_P=2^{-nD_{\rm KL}(P\|\lambda)+O(\log(n+1))}$。第二对相应记为 $m_Q,w_Q$。每组内部的奇异值相同，所以组对目标是归一化复制表乘以 $\sqrt{w_Pw_Q}$。
+
+设 $b_{PQ}=w_Pw_Q F^*(I_{m_P,m_Q})$。只使用一个组对，以及对所有组对的正交投影使用柯西不等式，分别给出
+\[
+ \max_{P,Q} b_{PQ}\ \le\ F^*(T_n)\ \le\ \sum_{P,Q} b_{PQ}.
+\]
+组对数只有多项式量级。选择最大项后取收敛子列，对相应尺寸序列应用定理 H。反过来用每个 $n$ 允许的频率逼近任意指定分布，再用定理 H。由各项连续性得到极限。相对熵非负且仅在分布相同时为零，最后一项 $u+v-C$ 也非负。紧性给出所述充要条件。\hfill$\square$
+
+\subt{何时能够趋近完美}
+若 $\max(\alpha,\beta)>a+b$ 或 $\alpha^2+\beta^2>2(a^2+b^2)$，每边可只保留概率和趋于 $1$ 的典型字串。对任意固定小量 $\eta>0$，大数定律保证它们的数量分别至多为 $2^{n(a+\eta)},2^{n(b+\eta)}$。在这两个字母集合上用定理 B 精确分解，再局部乘回奇异值，就得到 $F\to1$。取 $\eta$ 充分小，预算仍有余量。边界处若允许自行选择 $o(n)$ 额外对数预算，可用第 4 页的对角取法。
+
+例如两边都取 $\lambda=\mu=(0.9,0.1)$，共同临界指数为 $\sqrt2\,\HH(\lambda)\simeq0.66326$。等概率时的临界指数为 $\sqrt2\simeq1.41421$。
+
+\subt{任意多对独立数据}
+对固定 $k$ 对数据，令第 $i$ 个矩阵的归一化奇异值平方分布的熵为 $a_i$。所有横向切分都获准使用，且每种的预算指数都是 $\rho$。此时共同临界指数是 $\sqrt{\sum_i a_i^2}$。
+
+事实上，将上面的分组证明改为 $k$ 组频率的直积。若 $\rho$ 严格偏低，在原分布的一个固定小邻域内，对各组应用定理 A 并取正交方向，得到一致的指数衰减。邻域外的相对熵之和有严格正的下界。若 $\rho$ 严格偏高，对典型字串使用第 4 页的正交构造即可使相似度趋于 $1$。
+
+\chapterpage{附录 \quad / \quad 依据与边界}{复核范围和文献}{references}
+\begingroup\small
+\lead{一般性证明}三份 Lean 4.19.0 文件只用标准库。\texttt{Box.lean} 验证任意大小、任意局部编码函数在文中坐标依赖下有唯一内部解。\texttt{Completion.lean} 验证来源标记补全保留原行，对每种选法都存在唯一原像。\texttt{Moments.lean} 验证第 18 页的四阶矩配对及任意有限行列的求和。三者均无待证占位符。谱几何、极限和概率测度仍需人工审阅。
+
+\lead{有限检验}程序直接计算下列对象，按输入与试验条件分别计数。
+\begin{center}\small
+\begin{tabular}{@{}p{37mm}p{117mm}@{}}
+\toprule
+检验对象 & 计算范围与结果\\
+\midrule
+有限阿贝尔群 & 11 种乘积群中的 1,250 个子群，56,620 个读取顺序，21,840 个切分，268,292 个前缀。\\
+边界与二阶矩 & 逐项核验 395,254 个边界赋值，另对 188 个变量的三元方程做 54 次定秩检验。对 4,096 组带符号置换核对内积。\\
+补全与匹配 & 检验 14,097 张部分表。两对字母数为 $2,3$ 时，4,651 张表中有 72 张无法同维补全。带标记补全全部成功。\\
+误差与预算 & 48 组整数截断，20 组有理数平均，59,872 组预算判定。另用数值最小化核对正方形的 142 个指数。\\
+量子态 & 512 个三量子位图态及相位组合，共核对 32,768 个算子系数。\\
+局部压缩 & 整数枚举 188,125 组取值，另核对 900 组二阶估计与 15,729 组精确指数公式。\\
+非均匀权重 & 单切分下核对 173 组前缀界和 315 组频率分组界。\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\endgroup
+\subt{文献与工作边界}
+\hypertarget{refatg}{}\lead{[1]}OpenAI，\href{https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{《算术张量几何》}，2026 年 12 月 11 日发布目录。本文使用第 3 节、定理 4.2、5.8、18.1、引理 7.1、8.2，并沿用第 8 节的部分证明框架。原定理 8.1 和 8.3 的目标是共享标签的乘积。
+
+\hypertarget{refetg}{}\lead{[2]}OpenAI，\href{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{《张量渐近谱中的欧氏几何》}，2026 年 11 月 24 日发布目录。定理 4.1 给出移位交叉构造，推论 6.2 给出共同指数。
+
+\hypertarget{refsra}{}\lead{[3]}Suvrit Sra，\href{https://hexagonmath.org/pdf/2611.01066v1}{《欧氏张量定价与多重二次型复合的精确界》}，Hexagon 2611.01066v1。第 3 节的两个中心与第 4 节的递归合并用于多对位置的共同预算。
+
+\hypertarget{refdiao}{}\lead{[4]}ZiBo Diao，\href{https://hexagonmath.org/abs/2612.01744v1}{《稳定子态的张量谱与消去律的失效》}，Hexagon 2612.01744v1。局部转换见第 15 页。
+
+\hypertarget{refgt}{}\lead{[5]}Gilles Pisier，\href{https://webusers.imj-prg.fr/~gilles.pisier/grothendieck.UNCUT.pdf#page=27}{《格罗滕迪克定理的过去与现在》}，第 7 节，定理 7.1。供对照第 17 页所需的自伴双线性估计。
+
+\mnote{一般满表的最优衰减速度和精确构造、任意多对位置的全部不等预算组合仍待研究。本文没有确定研究优先权。}
+\end{document}

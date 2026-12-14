@@ -1,0 +1,6 @@
+{
+  "finite_prefix_cases": 173,
+  "exact_frequency_cases": 315,
+  "largest_dimension_per_side": 128,
+  "restriction": "仅使用一种切分，逐个比较精确奇异值平方和与分组界"
+}
