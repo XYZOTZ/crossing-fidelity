@@ -7,7 +7,7 @@
 Consider the four-index tensor $I_{p,q}(i,j,k,\ell)=\delta_{ik}\delta_{j\ell}$ with $i,k\in[p]$ and $j,\ell\in[q]$. Allow a sum of two tensors $X=A+B$ over the real or complex numbers. The first summand has rank at most $r$ across $ij\mid k\ell$, and the second has rank at most $s$ across $i\ell\mid kj$. Define the optimal fidelity by
 
 $$
-F^*=\sup_{X\ne 0}\frac{|\langle X,I_{p,q}\rangle|^2}{pq\,\lVert X\rVert_F^2}
+F^*=\sup_{X\ne 0}\frac{|\langle X,I_{p,q}\rangle|^2}{pq\cdot\lVert X\rVert_F^2}
 $$
 
 where the supremum is over all such sums. How much fidelity is possible when the budgets are too small for exact reconstruction?
@@ -17,7 +17,7 @@ where the supremum is over all such sums. How much fidelity is possible when the
 For $p=q=d$ and positive integer budgets $r=d^{\alpha+o(1)}$, $s=d^{\beta+o(1)}$, Theorem H gives
 
 $$
-F^*=d^{-\max(0,\,2-\sqrt{\alpha^2+\beta^2})+o(1)}.
+F^*=d^{-\max(0, 2-\sqrt{\alpha^2+\beta^2})+o(1)}.
 $$
 
 In particular, $r=s=d$ gives a decay exponent of $2-\sqrt 2$. Restricting the target to a suitable rectangle of index pairs $(i,j)$ and zeroing the remaining entries attains the optimal exponent. The formula concerns logarithmic rates. An exponent of zero alone does not determine the limiting fidelity at fixed budgets.

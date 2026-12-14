@@ -18,7 +18,7 @@
 
 $$
 \lim_{d\to\infty}\frac{-\log F^*}{\log d}
-=\max\left(0,\,2-\sqrt{\alpha^2+\beta^2}\right).
+=\max\left(0, 2-\sqrt{\alpha^2+\beta^2}\right).
 $$
 
 临界线是第一象限内的圆弧 $\alpha^2+\beta^2=4$。公式描述相似度随尺寸增长的下降速度。在临界线上，若允许项数的指数有趋于零的偏差，就能精确还原。给定某个具体尺寸和固定项数时，单凭指数为零无法推出相似度等于 1。
