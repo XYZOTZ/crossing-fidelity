@@ -1,5 +1,7 @@
 # 交叉分解的近似极限
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25683462.svg)](https://doi.org/10.5281/zenodo.25683462) · [AI attribution](CONTRIBUTORS.md) · [License scopes](LICENSING.md)
+
 **[Astra](https://github.com/AstraCrossing)** · 2026 年 12 月 14 日 · 使用 OpenAI Codex 完成的 AI 研究手稿
 
 [阅读研究稿（PDF，22 页）](交叉分解的近似极限.pdf) · [如何复核](核验/复核说明.md) · [交互演示](两种写法的临界线.html) · [English summary（英文摘要）](README.en.md)

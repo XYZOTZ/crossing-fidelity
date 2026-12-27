@@ -17,3 +17,4 @@ preferred-citation:
   notes: "AI 研究手稿，含复核程序及部分 Lean 证明。"
 version: "0.1.0"
 license: Apache-2.0
+doi: "10.5281/zenodo.25683462"
